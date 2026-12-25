@@ -1,8 +1,10 @@
-const { EmbedBuilder } = require('discord.js');
-const fetch = require('node-fetch');
-const similarity = require('similarity');
-const config = require("../../config.js");
-const api = require('../../api_handler.js'); // <-- Mengimpor handler API
+import { EmbedBuilder } from 'discord.js';
+import fetch from 'node-fetch';
+import similarity from 'similarity';
+import config from '../../config.js';
+import api from '../../services/api-handler.js';
+
+// <-- Mengimpor handler API
 
 // --- Konfigurasi Game ---
 const gameSessions = new Map();
@@ -24,7 +26,7 @@ async function fetchQuestion() {
     }
 }
 
-module.exports = {
+export default {
   prefix: "tebakkata",
   category: "game",
   aliases: ["kata"],

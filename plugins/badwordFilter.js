@@ -1,6 +1,8 @@
-const fs = require('fs');
-const path = require('path');
-const antiBadwordManager = require('./antiBadwordManager');
+import fs from 'fs';
+import path from 'path';
+import antiBadwordManager from './antiBadwordManager.js';
+const __dirname = import.meta.dirname;
+
 
 // Muat daftar kata kasar dari file JSON sekali saja
 let badwords = [];
@@ -12,7 +14,7 @@ try {
     console.error("[Anti-Badword] Gagal memuat badwords.json. Pastikan file tersebut ada.");
 }
 
-module.exports = {
+export default {
   /**
    * @param {import('discord.js').Message} message
    */

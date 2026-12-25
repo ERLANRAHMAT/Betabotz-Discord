@@ -1,8 +1,9 @@
-const { AttachmentBuilder, EmbedBuilder } = require("discord.js");
-const fetch = require("node-fetch");
-const config = require("../../config");
+import { AttachmentBuilder, EmbedBuilder } from 'discord.js';
+import fetch from 'node-fetch';
+import config from '../../config.js';
 
-module.exports = {
+
+export default {
   prefix: "darkjokes",
   category: "fun",
   aliases: [],

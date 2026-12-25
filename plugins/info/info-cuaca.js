@@ -1,6 +1,7 @@
-const { EmbedBuilder, SlashCommandBuilder } = require("discord.js");
-const fetch = require("node-fetch");
-const config = require("../../config");
+import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import fetch from 'node-fetch';
+import config from '../../config.js';
+
 
 const CUACA_HOURS = [7, 12, 18];
 const WINDOW_MINUTES = 2;
@@ -43,7 +44,7 @@ function isWithinHourWindow(targetHour, now) {
     return Math.abs(target.getTime() - now.getTime()) <= WINDOW_MINUTES * 60 * 1000;
 }
 
-module.exports = {
+export default {
   data: new SlashCommandBuilder()
     .setName("cuaca")
     .setDescription("Lihat info cuaca atau atur pengingat cuaca otomatis.")
@@ -70,7 +71,7 @@ module.exports = {
   async execute(interaction) {
     await interaction.deferReply();
     const location = interaction.options.getString('kota');
-    
+
     const info = await fetchCuaca(location);
     if (!info) return interaction.editReply("❌ Tidak bisa mengambil data cuaca untuk lokasi tersebut.");
 

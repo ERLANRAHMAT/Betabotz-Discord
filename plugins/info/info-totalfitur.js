@@ -1,8 +1,10 @@
-const { EmbedBuilder } = require("discord.js");
-const fs = require("fs");
-const path = require("path");
+import { EmbedBuilder } from 'discord.js';
+import fs from 'fs';
+import path from 'path';
+const __dirname = import.meta.dirname;
 
-module.exports = {
+
+export default {
   prefix: "totalfitur",
   category: "info",
   aliases: [],

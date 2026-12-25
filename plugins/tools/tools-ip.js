@@ -1,10 +1,13 @@
-const { EmbedBuilder, AttachmentBuilder } = require('discord.js');
-const fetch = require('node-fetch');
-const fs = require('fs');
-const path = require('path');
-const config = require("../../config"); // Sesuaikan path jika perlu
+import { EmbedBuilder, AttachmentBuilder } from 'discord.js';
+import fetch from 'node-fetch';
+import fs from 'fs';
+import path from 'path';
+import config from '../../config.js';
+const __dirname = import.meta.dirname;
 
-module.exports = {
+// Sesuaikan path jika perlu
+
+export default {
   prefix: "ip",
   category: "tools",
   aliases: ["ipwho", "iplookup"],

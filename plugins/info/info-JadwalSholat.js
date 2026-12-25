@@ -1,6 +1,7 @@
-const { EmbedBuilder } = require("discord.js");
-const fetch = require("node-fetch");
-const config = require("../../config");
+import { EmbedBuilder } from 'discord.js';
+import fetch from 'node-fetch';
+import config from '../../config.js';
+
 
 const TIMEZONE = "Asia/Jakarta";
 const WINDOW_MINUTES = 2; // window waktu ±2 menit
@@ -75,7 +76,7 @@ async function refreshJadwalIfNeeded() {
   }
 }
 
-module.exports = {
+export default {
   prefix: "remindersholat",
   category: "info",
   aliases: ["jadwalsholat", "jadwalshalat"],

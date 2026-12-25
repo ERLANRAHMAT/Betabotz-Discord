@@ -8,7 +8,7 @@ Bot Discord multifungsi berbasis Node.js yang modern dan kaya fitur. Dibuat untu
 | Ikon | Link                               | Deskripsi Singkat                                                                                                |
 | :--: | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 |  ▶️  | **https://youtu.be/Eog1H1CiAHw** | **Video tutorial setup** |
-|  🔗  | **https://api.danafxc.my.id/Aquabot** | **Profile Bot** |
+|  🔗  | **https://bot.danafxc.my.id** | **Profile Bot** |
  
 
 ## ✨ Fitur Unggulan
@@ -16,7 +16,7 @@ Bot Discord multifungsi berbasis Node.js yang modern dan kaya fitur. Dibuat untu
 | Ikon | Fitur                               | Deskripsi Singkat                                                                                                |
 | :--: | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 |  ⚔️  | **RPG** | **Fiftur RPG di Bot Diccord Dengan sistem DB terpusat** |
-|  💖  | **Waifu Gacha & Collection** | **(Fitur Utama)** Sistem gacha waifu dari API danafxc! Termasuk galeri gambar, klaim, nikah (permanen), peringkat, dan limit harian. |
+|  💖  | **Waifu Gacha & Collection** | **(Fitur Utama)** Sistem gacha waifu dari API aniqu! Termasuk galeri gambar, klaim, nikah (permanen), peringkat, dan limit harian. |
 |  🎵  | **Sistem Musik Hybrid** | Memutar musik dari YouTube, dan secara cerdas menggunakan API cadangan untuk link Spotify & SoundCloud yang bermasalah. |
 |  🃏  | **Game Multiplayer Interaktif** | Mainkan game seperti **Qiu Qiu** dengan sistem taruhan, **Tic Tac Toe**, **Hompimpa**, dan **Coinflip** antar pemain.    |
 |  ⬇️  | **Auto-Downloader Media** | Secara otomatis mengunduh video & gambar dari link TikTok, Instagram, Facebook, Twitter, dll. di channel tertentu. |
@@ -87,7 +87,7 @@ Bot Discord multifungsi berbasis Node.js yang modern dan kaya fitur. Dibuat untu
 - Di halaman Bot, klik **"Reset Token"** lalu **"Yes, do it!"**.
 - Klik **"Copy"** untuk menyalin token bot.
 - **Jangan bagikan token ke siapapun!**
-- Masukkan token ini ke file `config.js` pada bagian `token`.
+- Salin `.env.example` menjadi `.env`, lalu isi `DISCORD_BOT_TOKEN`.
 
 ### 5. Atur Permissions Bot
 
@@ -110,14 +110,18 @@ Bot Discord multifungsi berbasis Node.js yang modern dan kaya fitur. Dibuat untu
 
 ### 7. Jalankan Bot
 
-- Pastikan sudah mengisi `config.js` dengan benar (token, prefix, apikey, dsb).
-- Jalankan bot dengan:
+- Salin `.env.example` menjadi `.env` dan isi pengaturan yang diperlukan. Pasang Bun, lalu jalankan:
   ```bash
-  npm start
+  bun install
+  bun run start
   ```
-- Atau dengan Pm2:
+- Untuk pengembangan dengan hot reload:
   ```bash
-  pm2 start "npm start" --name aquabotdc && pm2 save && pm2 logs
+  bun run dev
+  ```
+- Atau dengan PM2:
+  ```bash
+  pm2 start "bun run start" --name aquabotdc && pm2 save && pm2 logs
   ```
 - Atau dengan Docker:
   ```bash
@@ -125,13 +129,25 @@ Bot Discord multifungsi berbasis Node.js yang modern dan kaya fitur. Dibuat untu
   ```
 - Jika berhasil, bot akan online di server Discord kamu.
 
+### Konfigurasi
+
+Semua credential dan pengaturan server disimpan di `.env`. Isi hanya ID yang dibutuhkan:
+
+- `DISCORD_ERROR_REPORT_CHANNEL_ID`: channel privat untuk laporan error bot dan laporan pengguna melalui `!lapor`.
+- `DISCORD_PREFIX`: prefix command, default `!`.
+- `DISCORD_GUILD_ID`: opsional, untuk mendaftarkan slash command ke satu server saat pengembangan. Kosong berarti global.
+- `API_KEY_LANN` dan `API_KEY_DANA`: API key untuk layanan yang digunakan bot.
+- `FFMPEG_PATH`, `CWEBP_PATH`, `IMG2WEBP_PATH`: opsional, lokasi tool konversi media untuk mengubah gambar/video `!smeme` menjadi stiker WebP. Semua sudah dipasang pada Docker image.
+
+Isi hanya variabel yang diperlukan oleh fitur yang digunakan. Jangan commit file `.env`.
+
 ---
 
 ## ⚠️ Catatan
 
 - Pastikan bot punya permission yang cukup di semua channel yang digunakan.
-- Untuk fitur AI, game dan yang lain, pastikan apikey sudah benar di `.env` (gunakan apikey dari [betabotz](https://api.betabotz.eu.org/) dan [Dana](https://api.danafxc.my.id/)).
-- Jika ingin menambah plugin, letakkan file JS di folder `pluginFolders.config.js`.
+- Untuk fitur AI, game, dan yang lain, pastikan API key yang diperlukan telah diisi di `.env`.
+- Jika ingin menambah plugin, gunakan ESM (`import` dan `export default`) dan letakkan file di folder plugin yang terdaftar di `pluginFolders.config.js`.
 
 ---
 

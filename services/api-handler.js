@@ -1,5 +1,6 @@
-const axios = require('axios');
-const config = require('./config');
+import axios from 'axios';
+import config from '../config.js';
+
 
 const API_BASE = config.api.baseUrl;
 const API_KEY = config.api.apiKey;
@@ -26,7 +27,7 @@ async function getUser(userId, username) {
         return response.data.data; 
     } catch (error) {
         console.error(`[API Handler] Gagal GET user ${userId}:`, error.response?.data || error.message);
-        throw new Error("Gagal terhubung ke server database.");
+        throw new Error("Gagal terhubung ke server database.", { cause: error });
     }
 }
 
@@ -39,7 +40,9 @@ async function getAllUsers() {
         throw new Error("API tidak mengembalikan data pengguna yang valid.");
     } catch (error) {
         console.error(`[API Handler] Gagal GET all users:`, error.response?.data || error.message);
-        throw new Error("Gagal mengambil daftar pengguna dari server database.");
+        throw new Error("Gagal mengambil daftar pengguna dari server database.", {
+            cause: error,
+        });
     }
 }
 
@@ -137,8 +140,8 @@ async function updateUser(userId, userData) {
         return response.data;
     } catch (error) {
         console.error(`[API Handler] Gagal POST user ${userId}:`, error.response?.data || error.message);
-        throw new Error("Gagal menyimpan data ke server database.");
+        throw new Error("Gagal menyimpan data ke server database.", { cause: error });
     }
 }
 
-module.exports = { getUser, updateUser, getAllUsers, getWeatherReminders, addWeatherReminder, updateWeatherReminder, deleteWeatherReminder, getQuakeReminders, addQuakeReminder, deleteQuakeReminder, getPrayerReminders, setPrayerReminder, deletePrayerReminder };
+export default { getUser, updateUser, getAllUsers, getWeatherReminders, addWeatherReminder, updateWeatherReminder, deleteWeatherReminder, getQuakeReminders, addQuakeReminder, deleteQuakeReminder, getPrayerReminders, setPrayerReminder, deletePrayerReminder };

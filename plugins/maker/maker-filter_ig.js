@@ -1,7 +1,8 @@
-const { EmbedBuilder, AttachmentBuilder } = require('discord.js');
-const axios = require('axios');
-const FormData = require('form-data');
-const config = require('../../config.js');
+import { EmbedBuilder, AttachmentBuilder } from 'discord.js';
+import axios from 'axios';
+import FormData from 'form-data';
+import config from '../../config.js';
+
 
 const filtersWithOptions = [
     { name: '--- Filter Dasar ---', value: '', disabled: true },
@@ -31,7 +32,7 @@ const filtersWithOptions = [
 ];
 const validFilters = filtersWithOptions.filter(f => !f.disabled);
 
-module.exports = {
+export default {
   prefix: "filter",
   category: "maker",
   aliases: ["efek", "imgfilter"],

@@ -1,5 +1,6 @@
-const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType } = require('discord.js');
-const api = require('../../api_handler.js');
+import { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType } from 'discord.js';
+import api from '../../services/api-handler.js';
+
 
 const activeGames = new Set();
 const delay = ms => new Promise(res => setTimeout(res, ms));
@@ -99,7 +100,7 @@ const loseMessages = [
     "kekuatan lawanmu jauh melampaui dirimu."
 ];
 
-module.exports = {
+export default {
   prefix: "bertarung",
   category: "rpg",
   aliases: ["fight"],

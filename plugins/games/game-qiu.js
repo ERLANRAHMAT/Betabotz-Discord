@@ -1,5 +1,7 @@
-const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType } = require('discord.js');
-const api = require('../../api_handler.js'); // <-- Mengimpor handler API
+import { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType } from 'discord.js';
+import api from '../../services/api-handler.js';
+
+// <-- Mengimpor handler API
 
 const gameLobbies = new Map();
 const MAX_BET_AMOUNT = 1000000;
@@ -48,7 +50,7 @@ function calculateBestHand(hand) {
 // --- Akhir Helper ---
 
 // --- Handler Perintah ---
-module.exports = {
+export default {
   prefix: "qiu",
   category: "game",
   aliases: ["kiu", "qiuqiu", "q"],

@@ -1,7 +1,8 @@
-const { EmbedBuilder, PermissionsBitField } = require('discord.js');
-const antiBadwordManager = require('../antiBadwordManager');
+import { EmbedBuilder, PermissionsBitField } from 'discord.js';
+import antiBadwordManager from '../antiBadwordManager.js';
 
-module.exports = {
+
+export default {
   prefix: "antibadword",
   category: "moderation",
   aliases: ["abw"],

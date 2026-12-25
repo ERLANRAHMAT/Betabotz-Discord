@@ -1,6 +1,7 @@
-const { EmbedBuilder, SlashCommandBuilder, PermissionsBitField } = require('discord.js');
-const axios = require('axios');
-const config = require('../../config.js');
+import { EmbedBuilder, SlashCommandBuilder, PermissionsBitField } from 'discord.js';
+import axios from 'axios';
+import config from '../../config.js';
+
 
 const WEBHOOK_NAME = "AQUA BOT Reminders";
 
@@ -46,7 +47,7 @@ const groupToApiMap = {
     sholat: 'sholat'
 };
 
-module.exports = {
+export default {
   data: new SlashCommandBuilder()
     .setName('reminder')
     .setDescription('Mengatur pengingat otomatis via webhook untuk channel ini.')

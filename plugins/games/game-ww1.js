@@ -1,4 +1,5 @@
-const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, StringSelectMenuBuilder } = require('discord.js');
+import { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, StringSelectMenuBuilder } from 'discord.js';
+
 
 // --- State Management ---
 const gameInstances = new Map();
@@ -254,7 +255,7 @@ const werewolfManager = {
     games: gameInstances, playerMap: playerGameMap,
 };
 
-module.exports = {
+export default {
   prefix: "werewolf", category: "game", aliases: ["ww"],
   async execute(message, args, client) {
     const subCommand = args[0]?.toLowerCase();

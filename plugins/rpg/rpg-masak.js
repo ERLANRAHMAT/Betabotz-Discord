@@ -1,7 +1,8 @@
-const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType } = require('discord.js');
-const api = require('../../api_handler.js');
-const config = require('../../config.js');
-const { shopItems } = require('./rpg-shop.js');
+import { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType } from 'discord.js';
+import api from '../../services/api-handler.js';
+import config from '../../config.js';
+import { shopItems } from "./rpg-shop.js";
+
 
 // ==================== PUSAT DATA RESEP MASAKAN ====================
 // Untuk mengubah resep atau menambah masakan, cukup edit di sini!
@@ -25,7 +26,7 @@ const recipes = {
 const cookingCost = { kayu: 5, coal: 5 };
 // =================================================================
 
-module.exports = {
+export default {
   prefix: "masak",
   category: "rpg",
   aliases: ["cook"],

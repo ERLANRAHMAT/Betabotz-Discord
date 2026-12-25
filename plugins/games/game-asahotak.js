@@ -1,8 +1,10 @@
-const { EmbedBuilder } = require('discord.js');
-const fetch = require('node-fetch');
-const similarity = require('similarity');
-const config = require("../../config");
-const api = require('../../api_handler.js'); // Menggunakan API handler untuk ekonomi
+import { EmbedBuilder } from 'discord.js';
+import fetch from 'node-fetch';
+import similarity from 'similarity';
+import config from '../../config.js';
+import api from '../../services/api-handler.js';
+
+// Menggunakan API handler untuk ekonomi
 
 const gameState = new Map();
 const gameTimeout = 100000;
@@ -22,7 +24,7 @@ async function fetchQuestion() {
     }
 }
 
-module.exports = {
+export default {
   prefix: "asahotak",
   category: "game",
   aliases: ["ao"],

@@ -1,7 +1,9 @@
-const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, AttachmentBuilder } = require('discord.js');
-const { createCanvas, loadImage } = require('canvas');
-const api = require('../../api_handler.js'); // [PERBAIKAN] Mengimpor handler API
-const config = require('../../config.js');
+import { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType, AttachmentBuilder } from 'discord.js';
+import { createCanvas, loadImage } from 'canvas';
+import api from '../../services/api-handler.js';
+import config from '../../config.js';
+
+// [PERBAIKAN] Mengimpor handler API
 
 async function createCoupleImage(user1AvatarUrl, user2AvatarUrl) {
     try {
@@ -28,7 +30,7 @@ async function createCoupleImage(user1AvatarUrl, user2AvatarUrl) {
     }
 }
 
-module.exports = {
+export default {
   prefix: "pasangan",
   category: "fun",
   aliases: ["tembak", "putus", "cekpasangan"],

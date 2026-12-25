@@ -1,6 +1,7 @@
-const { EmbedBuilder, SlashCommandBuilder, PermissionsBitField } = require('discord.js');
-const axios = require('axios');
-const config = require('../../config.js');
+import { EmbedBuilder, SlashCommandBuilder, PermissionsBitField } from 'discord.js';
+import axios from 'axios';
+import config from '../../config.js';
+
 
 // [DIHAPUS] Fungsi getOrCreateWebhook tidak lagi diperlukan
 
@@ -18,7 +19,7 @@ const publicApi = axios.create({
 });
 
 
-module.exports = {
+export default {
   data: new SlashCommandBuilder()
     .setName('ultah')
     .setDescription('Mengelola sistem pengingat ulang tahun via webhook.')

@@ -1,14 +1,15 @@
+import { EmbedBuilder } from 'discord.js';
+import { exec } from 'child_process';
+import util from 'util';
+import config from '../../config.js';
+
 // plugins/owner/exec.js
 
-const { EmbedBuilder } = require('discord.js');
-const { exec } = require('child_process');
-const util = require('util');
-const config = require('../../config');
 
 // Mengubah exec menjadi fungsi berbasis Promise
 const execPromise = util.promisify(exec);
 
-module.exports = {
+export default {
   /**
    * Perintah ini tidak memiliki 'prefix' atau 'aliases' karena dipanggil
    * secara khusus oleh handler di index.js melalui trigger '$'.

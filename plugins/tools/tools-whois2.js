@@ -1,12 +1,14 @@
-const { EmbedBuilder, AttachmentBuilder } = require('discord.js');
-const fetch = require('node-fetch');
-const fs = require('fs');
-const path = require('path');
-const config = require("../../config");
+import { EmbedBuilder, AttachmentBuilder } from 'discord.js';
+import fetch from 'node-fetch';
+import fs from 'fs';
+import path from 'path';
+import config from '../../config.js';
+const __dirname = import.meta.dirname;
+
 
 const API_KEY = "6c7bd1ce704d92c90e2f78d42641a9ee0cbcef198a6ad62a3dd06deb22af6fd3"; // Sebaiknya pindahkan ke config.js
 
-module.exports = {
+export default {
   prefix: "whois2",
   category: "tools",
   aliases: ["whoisjson"],

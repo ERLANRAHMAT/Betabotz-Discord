@@ -1,4 +1,5 @@
-const fetch = require('node-fetch');
+import fetch from 'node-fetch';
+
 
 async function fetchWithLog(url, options = {}, context = "") {
   const start = Date.now();
@@ -18,4 +19,4 @@ async function fetchWithLog(url, options = {}, context = "") {
   }
 }
 
-module.exports = fetchWithLog;
+export default fetchWithLog;

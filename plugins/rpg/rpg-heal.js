@@ -1,5 +1,6 @@
-const { EmbedBuilder } = require('discord.js');
-const api = require('../../api_handler.js');
+import { EmbedBuilder } from 'discord.js';
+import api from '../../services/api-handler.js';
+
 
 // --- Konfigurasi Aksi ---
 const HEALTH_PER_POTION = 50;
@@ -7,7 +8,7 @@ const STAMINA_PER_POTION = 50;
 const MAX_HEALTH = 100;
 const MAX_STAMINA = 100;
 
-module.exports = {
+export default {
   prefix: "heal",
   category: "rpg",
   aliases: ["use"],

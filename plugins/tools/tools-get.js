@@ -1,9 +1,11 @@
-const { EmbedBuilder, AttachmentBuilder } = require('discord.js');
-const fetch = require('node-fetch');
-const fs = require('fs');
-const path = require('path');
+import { EmbedBuilder, AttachmentBuilder } from 'discord.js';
+import fetch from 'node-fetch';
+import fs from 'fs';
+import path from 'path';
+const __dirname = import.meta.dirname;
 
-module.exports = {
+
+export default {
   prefix: "get",
   category: "tools",
   aliases: ["fetchurl", "curl"],

@@ -1,6 +1,7 @@
-const api = require('../../api_handler.js');
+import api from '../../services/api-handler.js';
 
-module.exports = {
+
+export default {
   prefix: "invest",
   category: "rpg",
   aliases: [],

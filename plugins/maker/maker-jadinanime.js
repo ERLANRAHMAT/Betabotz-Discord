@@ -1,9 +1,10 @@
-const { AttachmentBuilder, EmbedBuilder } = require("discord.js");
-const fetch = require("node-fetch");
-const config = require("../../config");
-const imageUploader = require("../../lib/imageUploader");
+import { AttachmentBuilder, EmbedBuilder } from 'discord.js';
+import fetch from 'node-fetch';
+import config from '../../config.js';
+import imageUploader from '../../lib/imageUploader.js';
 
-module.exports = {
+
+export default {
   prefix: "jadianime",
   category: "maker",
   aliases: ["toanime"],

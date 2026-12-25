@@ -1,5 +1,6 @@
-const { EmbedBuilder } = require('discord.js');
-const moment = require('moment-timezone');
+import { EmbedBuilder } from 'discord.js';
+import moment from 'moment-timezone';
+
 
 function generateDreamWorld(seed) {
   // ...existing code from generateDreamWorld...
@@ -118,7 +119,7 @@ function interpretDream(dreamData) {
   return interpretations[Math.floor((Array.from(seedValue).reduce((acc, char) => acc + char.charCodeAt(0), 0) * interpretations.length) / 1000) % interpretations.length];
 }
 
-module.exports = {
+export default {
   prefix: "dreamworld",
   category: "fun",
   aliases: ["dream", "mimpi", "dreamexp"],

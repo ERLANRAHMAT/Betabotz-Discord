@@ -1,13 +1,14 @@
-const { EmbedBuilder, AttachmentBuilder } = require('discord.js');
-const axios = require('axios');
-const FormData = require('form-data');
-const config = require('../../config.js');
+import { EmbedBuilder, AttachmentBuilder } from 'discord.js';
+import axios from 'axios';
+import FormData from 'form-data';
+import config from '../../config.js';
 
-module.exports = {
+
+export default {
   prefix: "tourl",
   category: "tools",
   aliases: ["upload"],
-  
+
   /**
    * @param {import('discord.js').Message} message
    * @param {string[]} args
@@ -36,7 +37,7 @@ module.exports = {
 
     try {
         // Cek batas ukuran file 5MB
-        const fileSizeLimit = 5 * 1024 * 1024; 
+        const fileSizeLimit = 5 * 1024 * 1024;
         if (attachment.size > fileSizeLimit) {
             return processingMsg.edit(`❌ Ukuran gambar melebihi batas 5MB.`);
         }
@@ -47,7 +48,7 @@ module.exports = {
             filename: attachment.name,
             contentType: attachment.contentType
         });
-        
+
         const apiUrl = `${config.api.baseUrl}/features/upload?apikey=${config.api.apiKey}`;
         const response = await axios.post(apiUrl, form, {
             headers: form.getHeaders(),
@@ -58,14 +59,14 @@ module.exports = {
         if (!result || !result.url) {
             throw new Error("API tidak mengembalikan URL yang valid.");
         }
-      
+
         const link = result.url;
         const embed = new EmbedBuilder()
             .setColor(0x2ECC71)
             .setTitle("✅ Gambar Berhasil Diunggah")
             .setDescription("Gambar Anda telah berhasil diunggah dan sekarang memiliki link publik.")
             .addFields({ name: 'URL Publik', value: `${link}` })
-            .setImage(link) 
+            .setImage(link)
             .setFooter({ text: `Diunggah oleh ${message.author.username}` })
             .setTimestamp();
 

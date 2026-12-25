@@ -1,7 +1,9 @@
-const { EmbedBuilder } = require("discord.js");
-const fetch = require("node-fetch");
+import { EmbedBuilder } from 'discord.js';
+import fetch from 'node-fetch';
+import { sendApiError, sendApiProcessing } from "../../services/api-error-messages.js";
 
-module.exports = {
+
+export default {
   prefix: "status",
   category: "tools",
   aliases: ["mcstatus", "mcserver"],

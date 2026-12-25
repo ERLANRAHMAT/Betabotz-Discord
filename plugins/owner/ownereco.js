@@ -1,8 +1,10 @@
-const { EmbedBuilder } = require('discord.js');
-const config = require('../../config');
-const api = require('../../api_handler.js'); // <-- Mengimpor handler API
+import { EmbedBuilder } from 'discord.js';
+import config from '../../config.js';
+import api from '../../services/api-handler.js';
 
-module.exports = {
+// <-- Mengimpor handler API
+
+export default {
   prefix: "eco", // Perintah utama
   category: "owner",
   aliases: ["addmoney", "addlimit", "setmoney", "setlimit"],

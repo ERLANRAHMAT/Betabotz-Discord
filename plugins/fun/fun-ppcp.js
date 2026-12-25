@@ -1,8 +1,10 @@
-const { EmbedBuilder } = require('discord.js');
-const fetch = require('node-fetch');
-const config = require("../../config"); // Sesuaikan path jika direktori config Anda berbeda
+import { EmbedBuilder } from 'discord.js';
+import fetch from 'node-fetch';
+import config from '../../config.js';
 
-module.exports = {
+// Sesuaikan path jika direktori config Anda berbeda
+
+export default {
   prefix: "ppcp",
   category: "fun",
   aliases: ["couplepp", "ppcouple"],

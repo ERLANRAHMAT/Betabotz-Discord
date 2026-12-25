@@ -153,7 +153,7 @@
 //   }, 300 * 1000); // 5 menit
 // }
 
-// module.exports = {
+// export default {
 //   prefix: "growgarden",
 //   category: "internet",
 //   aliases: ["growgarden"],

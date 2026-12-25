@@ -1,8 +1,9 @@
-const { EmbedBuilder } = require('discord.js');
-const fetch = require('node-fetch');
-const similarity = require('similarity');
-const config = require("../../config");
-const api = require('../../api_handler.js');
+import { EmbedBuilder } from 'discord.js';
+import fetch from 'node-fetch';
+import similarity from 'similarity';
+import config from '../../config.js';
+import api from '../../services/api-handler.js';
+
 
 // --- Konfigurasi Game ---
 const gameSessions = new Map();
@@ -14,7 +15,7 @@ const similarityThreshold = 0.72;
 
 async function fetchQuestion() {
     try {
-        const response = await fetch(`https://api.danafxc.my.id/api/proxy/games?q=tebakhewan&apikey=${config.api.apiKey}`);
+        const response = await fetch(`https://api.aniqu.site/api/proxy/games?q=tebakhewan&apikey=${config.api.apiKey}`);
         if (!response.ok) throw new Error(`API returned status ${response.status}`);
         const data = await response.json();
         return data;
@@ -24,7 +25,7 @@ async function fetchQuestion() {
     }
 }
 
-module.exports = {
+export default {
   prefix: "tebakhewan",
   category: "game",
   aliases: ["hewan"],

@@ -1,7 +1,9 @@
-const fs = require('fs');
-const path = require('path');
+import fs from 'fs';
+import path from 'path';
+const __dirname = import.meta.dirname;
 
-const limitFilePath = path.join(__dirname, 'waifu_limits.json');
+
+const limitFilePath = path.join(__dirname, '..', 'waifu_limits.json');
 let limits = {};
 const MAX_USES = 10; // Nilai ini yang akan diekspor
 
@@ -58,4 +60,4 @@ function useLimit(userId) {
 loadLimits();
 
 // PERBAIKAN: Tambahkan MAX_USES ke dalam exports
-module.exports = { checkLimit, useLimit, MAX_USES };
+export default { checkLimit, useLimit, MAX_USES };

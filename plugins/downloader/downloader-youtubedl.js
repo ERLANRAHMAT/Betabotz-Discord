@@ -1,12 +1,14 @@
-const { EmbedBuilder, AttachmentBuilder } = require("discord.js");
-const axios = require("axios");
-const fs = require("fs");
-const path = require("path");
-const config = require("../../config");
+import { EmbedBuilder, AttachmentBuilder } from 'discord.js';
+import axios from 'axios';
+import fs from 'fs';
+import path from 'path';
+import config from '../../config.js';
+const __dirname = import.meta.dirname;
+
 
 const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25MB
 
-module.exports = {
+export default {
   prefix: "youtubedl",
   category: "downloader",
   aliases: ["yt", "ytmp4", "ytmp3", "ytdl", "youtubedl", "dlyt"],

@@ -1,8 +1,9 @@
-const { EmbedBuilder } = require('discord.js');
-const config = require('../../config');
-const api = require('../../api_handler.js');
+import { EmbedBuilder } from 'discord.js';
+import config from '../../config.js';
+import api from '../../services/api-handler.js';
 
-module.exports = {
+
+export default {
   prefix: "ban",
   category: "owner",
   aliases: ["unban", "banlist"],

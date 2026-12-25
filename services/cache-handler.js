@@ -1,7 +1,10 @@
-const fs = require('fs');
-const path = require('path');
+import fs from 'fs';
+import path from 'path';
+import { createHash } from "node:crypto";
+const __dirname = import.meta.dirname;
 
-const tempDir = path.join(__dirname, 'temp');
+
+const tempDir = path.join(__dirname, '..', 'temp');
 const CACHE_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000; // 30 hari
 
 if (!fs.existsSync(tempDir)) {
@@ -9,7 +12,7 @@ if (!fs.existsSync(tempDir)) {
 }
 
 function getCacheKey(identifier) {
-    return require('crypto').createHash('md5').update(identifier).digest('hex') + '.opus';
+    return createHash('md5').update(identifier).digest('hex') + '.opus';
 }
 
 function findInCache(identifier) {
@@ -47,4 +50,6 @@ function cleanOldCache() {
 setInterval(cleanOldCache, 24 * 60 * 60 * 1000);
 cleanOldCache(); // Jalankan sekali saat bot menyala
 
-module.exports = { tempDir, getCacheKey, findInCache };
+export { tempDir, getCacheKey, findInCache };
+
+export default { tempDir, getCacheKey, findInCache };

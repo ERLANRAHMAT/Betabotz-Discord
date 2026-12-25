@@ -1,11 +1,12 @@
-const { EmbedBuilder } = require('discord.js');
+import { EmbedBuilder } from 'discord.js';
 
-module.exports = {
+
+export default {
   // [DIUBAH] Kembali ke struktur prefix command
   prefix: 'ping',
   category: 'info',
   aliases: ['pong'],
-  
+
   /**
    * @param {import('discord.js').Message} message
    * @param {string[]} args

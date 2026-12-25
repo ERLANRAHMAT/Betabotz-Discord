@@ -1,10 +1,14 @@
-FROM node:18
+FROM oven/bun:1
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ffmpeg webp \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-COPY package*.json ./
-RUN npm install
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
 
 COPY . .
 
-CMD ["node", "index.js"]
+CMD ["bun", "run", "start"]

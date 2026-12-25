@@ -1,4 +1,5 @@
-const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType } = require('discord.js');
+import { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType } from 'discord.js';
+
 
 // --- PERBAIKAN 1: Konsistensi Data ---
 // Nama properti 'name' diubah menjadi huruf kecil semua untuk menghindari error perbandingan.
@@ -8,7 +9,7 @@ const choices = {
     gunting: { name: 'gunting', emoji: '✌️', beats: 'kertas' }
 };
 
-module.exports = {
+export default {
   prefix: "suit",
   category: "game",
   aliases: ["rps"],

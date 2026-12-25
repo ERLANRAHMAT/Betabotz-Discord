@@ -1,8 +1,9 @@
-const { EmbedBuilder, AttachmentBuilder } = require('discord.js');
-const axios = require('axios');
-const config = require('../../config.js');
+import { EmbedBuilder, AttachmentBuilder } from 'discord.js';
+import axios from 'axios';
+import config from '../../config.js';
 
-module.exports = {
+
+export default {
   prefix: "obfuscate",
   category: "tools",
   aliases: ["obfus"],

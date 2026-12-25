@@ -1,6 +1,7 @@
-const { EmbedBuilder } = require('discord.js');
-const api = require('../../api_handler.js');
-const config = require('../../config.js'); 
+import { EmbedBuilder } from 'discord.js';
+import api from '../../services/api-handler.js';
+import config from '../../config.js';
+
 
 function formatAfkTime(ms) {
     let days = Math.floor(ms / 86400000);
@@ -69,7 +70,7 @@ async function handleListAfk(message) {
 }
 
 
-module.exports = {
+export default {
   prefix: "afk",
   category: "main",
   aliases: ["listafk"],

@@ -1,4 +1,5 @@
-const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType } = require('discord.js');
+import { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType } from 'discord.js';
+
 
 const gameSessions = new Map();
 
@@ -67,7 +68,7 @@ function createGameDisplay(game) {
 
 
 // --- Handler Perintah ---
-module.exports = {
+export default {
   prefix: "tictactoe",
   category: "game",
   aliases: ["ttt"],

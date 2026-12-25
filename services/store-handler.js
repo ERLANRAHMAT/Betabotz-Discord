@@ -1,7 +1,9 @@
-const fs = require('fs');
-const path = require('path');
+import fs from 'fs';
+import path from 'path';
+const __dirname = import.meta.dirname;
 
-const dbPath = path.join(__dirname, 'store_data.json');
+
+const dbPath = path.join(__dirname, '..', 'store_data.json');
 
 /**
  * Reads the store database file. Creates it if it doesn't exist.
@@ -36,4 +38,6 @@ function saveStoreDb(data) {
     }
 }
 
-module.exports = { loadStoreDb, saveStoreDb };
+export { loadStoreDb, saveStoreDb };
+
+export default { loadStoreDb, saveStoreDb };

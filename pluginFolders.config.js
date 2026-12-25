@@ -1,7 +1,5 @@
-module.exports = [
-  "primbon",
+export default [
   "rpg",
-  "quotes",
   "games",
   "fun",
   "internet",

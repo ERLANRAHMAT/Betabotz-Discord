@@ -1,8 +1,9 @@
-const { AttachmentBuilder, EmbedBuilder } = require('discord.js');
-const axios = require('axios');
-const config = require('../../config.js');
+import { AttachmentBuilder, EmbedBuilder } from 'discord.js';
+import axios from 'axios';
+import config from '../../config.js';
 
-module.exports = {
+
+export default {
   prefix: "iqc",
   category: "maker",
   aliases: ["imagequote"],

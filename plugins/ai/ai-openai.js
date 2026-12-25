@@ -1,8 +1,10 @@
-const { EmbedBuilder } = require("discord.js");
-const axios = require("axios");
-const config = require("../../config");
+import { EmbedBuilder } from 'discord.js';
+import axios from 'axios';
+import config from '../../config.js';
+import { sendApiError, sendApiProcessing } from "../../services/api-error-messages.js";
 
-module.exports = {
+
+export default {
   prefix: "ai",
   category: "ai",
   aliases: ["openai", "chatgpt"],

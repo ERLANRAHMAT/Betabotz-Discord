@@ -1,11 +1,24 @@
 {
   "name": "betabotz-discord",
-  "private": true,
+  "version": "2.x.x - BETA",
   "type": "module",
+  "description": "Discord Bot",
+  "main": "index.js",
   "packageManager": "bun@1.4.4",
   "engines": {
     "bun": ">=1.4.0"
   },
+  "keywords": [
+    "whatsapp-discord",
+    "discord-bot",
+    "discord",
+    "Games-discord",
+    "discord-js",
+    "zapo",
+    "rpg",
+    "ERLANRAHMAT",
+    "Danaputra_133"
+  ],
   "dependencies": {
     "@discord-player/extractor": "^7.1.0",
     "@discordjs/voice": "^0.19.1",

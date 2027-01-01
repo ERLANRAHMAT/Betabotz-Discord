@@ -16,13 +16,14 @@ const COLLECTOR_MAX_MS = 5 * 60 * 1000;
 // ==================== PUSAT DATA REPAIR ====================
 // Biaya per 1 poin durability & batas maksimal durability
 const REPAIR_ITEMS = {
-  axe: { name: 'Axe', emoji: '🪓', group: 'work', costPerPoint: 300000, maxDurability: 40 },
-  pickaxe: { name: 'Pickaxe', emoji: '⛏️', group: 'work', costPerPoint: 300000, maxDurability: 40 },
-  fishingrod: { name: 'FishingRod', emoji: '🎣', group: 'work', costPerPoint: 200000, maxDurability: 40 },
-  armor: { name: 'Armor', emoji: '🛡️', group: 'combat', costPerPoint: 1000000, maxDurability: 50 },
-  sword: { name: 'Sword', emoji: '⚔️', group: 'combat', costPerPoint: 500000, maxDurability: 40 },
-  bow: { name: 'Bow', emoji: '🏹', group: 'combat', costPerPoint: 500000, maxDurability: 40 },
-  katana: { name: 'Katana', emoji: '🗡️', group: 'combat', costPerPoint: 1000000, maxDurability: 40 }
+  axe: { name: 'Axe', emoji: '🪓', group: 'work', costPerPoint: 12000, maxDurability: 40 },
+  pickaxe: { name: 'Pickaxe', emoji: '⛏️', group: 'work', costPerPoint: 13500, maxDurability: 40 },
+  fishingrod: { name: 'FishingRod', emoji: '🎣', group: 'work', costPerPoint: 5000, maxDurability: 40 },
+  pisau: { name: 'Pisau', emoji: '🔪', group: 'work', costPerPoint: 4000, maxDurability: 40 },
+  armor: { name: 'Armor', emoji: '🛡️', group: 'combat', costPerPoint: 12000, maxDurability: 50 },
+  sword: { name: 'Sword', emoji: '⚔️', group: 'combat', costPerPoint: 9000, maxDurability: 40 },
+  bow: { name: 'Bow', emoji: '🏹', group: 'combat', costPerPoint: 5000, maxDurability: 40 },
+  katana: { name: 'Katana', emoji: '🗡️', group: 'combat', costPerPoint: 100000, maxDurability: 40 }
 };
 
 const ITEM_ALIASES = {

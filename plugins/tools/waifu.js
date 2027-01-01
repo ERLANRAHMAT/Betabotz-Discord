@@ -20,7 +20,7 @@ const IMAGE_TIMEOUT_MS = 7000;
 // ==================== ATURAN ASLI (TIDAK DIUBAH) ====================
 const CLAIM_COST = 100000;
 const MARRY_MONEY_COST = 2000000;
-const MARRY_DIAMOND_COST = 1; 
+const MARRY_DIAMOND_COST = 3; 
 const MAX_GALLERY_IMAGES = 10;
 const SELECT_PAGE_SIZE = 25;
 // ===================================================================

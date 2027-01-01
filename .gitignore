@@ -23,3 +23,4 @@ birthday_configs.json
 birthday_data.json
 package-lock.json
 store_data.json
+data/betabotz-local.sqlite*

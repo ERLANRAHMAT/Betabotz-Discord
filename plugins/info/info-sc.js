@@ -24,7 +24,7 @@ export default {
             new ButtonBuilder()
                 .setLabel('AQUA BOT (DanaPutra)')
                 .setStyle(ButtonStyle.Link)
-                .setURL('https://github.com/DanaPutra133/AQUABOT_DC-V1'),
+                .setURL('https://github.com/DanaPutra133/AQUABOT_DC-V2'),
             new ButtonBuilder()
                 .setLabel('Betabotz-Discord (ERLANRAHMAT)')
                 .setStyle(ButtonStyle.Link)

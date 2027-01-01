@@ -115,13 +115,22 @@ Bot Discord multifungsi berbasis Node.js yang modern dan kaya fitur. Dibuat untu
   bun install
   bun run start
   ```
+- Secara default, data RPG dan reminder menggunakan database API. Untuk memakai SQLite lokal:
+  ```bash
+  bun run start:local
+  ```
+  File SQLite otomatis dibuat di `data/betabotz-local.sqlite` jika belum ada. Database memakai WAL, durabilitas `synchronous=FULL`, dan tabel yang sudah ada tidak dihapus atau dibuat ulang.
 - Untuk pengembangan dengan hot reload:
   ```bash
   bun run dev
   ```
+- Untuk hot reload tau menjalakan dengan SQLite lokal:
+  ```bash
+  bun run dev:local
+  ```
 - Atau dengan PM2:
   ```bash
-  pm2 start "bun run start" --name aquabotdc && pm2 save && pm2 logs
+  pm2 start "bun run start" --name betabotzdc && pm2 save && pm2 logs
   ```
 - Atau dengan Docker:
   ```bash
@@ -137,9 +146,11 @@ Semua credential dan pengaturan server disimpan di `.env`. Isi hanya ID yang dib
 - `DISCORD_PREFIX`: prefix command, default `!`.
 - `DISCORD_GUILD_ID`: opsional, untuk mendaftarkan slash command ke satu server saat pengembangan. Kosong berarti global.
 - `API_KEY_LANN` dan `API_KEY_DANA`: API key untuk layanan yang digunakan bot.
+- `LOCAL_DATABASE_PATH`: path opsional untuk file SQLite mode lokal; default `./data/betabotz-local.sqlite`.
 - `FFMPEG_PATH`, `CWEBP_PATH`, `IMG2WEBP_PATH`: opsional, lokasi tool konversi media untuk mengubah gambar/video `!smeme` menjadi stiker WebP. Semua sudah dipasang pada Docker image.
 
 Isi hanya variabel yang diperlukan oleh fitur yang digunakan. Jangan commit file `.env`.
+Mode SQLite menggantikan database API hanya untuk data pengguna/RPG dan reminder yang disediakan oleh database handler; fitur lain yang memanggil API eksternal tetap menggunakan API tersebut.
 
 ---
 

@@ -8,6 +8,7 @@ import {
 } from 'discord.js';
 import axios from 'axios';
 import config from '../../config.js';
+import database from '../../services/api-handler.js';
 
 const PAGE_SIZE = 10;
 const API_TIMEOUT_MS = 10 * 1000;
@@ -163,6 +164,43 @@ async function fetchLeaderboard(apiType, forceRefresh = false) {
     if (cached && now - cached.fetchedAt < CACHE_TTL_MS) {
       return cached.result;
     }
+  }
+
+  if (config.databaseDriver === 'sqlite') {
+    const users = await database.getAllUsers();
+    const entries = Object.entries(users).map(([id, user]) => ({
+      ...user,
+      id,
+    }));
+    const getWealth = user => {
+      const wealth = user.wealth ?? user.totalWealth ?? user.totalMoney;
+      return wealth !== undefined && wealth !== null
+        ? toNonNegNum(wealth)
+        : toNonNegNum(user.money) + toNonNegNum(user.bank);
+    };
+
+    entries.sort((first, second) => {
+      if (apiType === 'money') {
+        return toNonNegNum(second.money) - toNonNegNum(first.money);
+      }
+      if (apiType === 'wealth') return getWealth(second) - getWealth(first);
+      const levelDifference =
+        toNonNegNum(second.level ?? second.rpg?.level, 1) -
+        toNonNegNum(first.level ?? first.rpg?.level, 1);
+      return (
+        levelDifference ||
+        toNonNegNum(second.exp ?? second.rpg?.exp) -
+          toNonNegNum(first.exp ?? first.rpg?.exp)
+      );
+    });
+
+    const result = {
+      entries,
+      totalUsers: entries.length,
+      fetchedAt: now,
+    };
+    lbCache.set(apiType, { fetchedAt: now, result });
+    return result;
   }
 
   const baseUrl = String(config?.api?.baseUrl || '').replace(/\/+$/, '');

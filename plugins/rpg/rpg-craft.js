@@ -29,7 +29,7 @@ const recipes = {
     name: 'Pickaxe',
     emoji: '⛏️',
     group: 'work',
-    materials: { kayu: 10, batu: 5, iron: 5, string: 20 },
+    materials: { kayu: 20, batu: 5, iron: 20, string: 10 },
     result: { pickaxe: 1 },
     durability: { pickaxedurability: 40 }
   },
@@ -45,7 +45,7 @@ const recipes = {
     name: 'Pisau',
     emoji: '🔪',
     group: 'work',
-    materials: { kayu: 15, iron: 20 },
+    materials: { kayu: 15, iron: 5 },
     result: { pisau: 1 },
     durability: { pisaudurability: 40 }
   },
@@ -77,7 +77,7 @@ const recipes = {
     name: 'Katana',
     emoji: '🗡️',
     group: 'combat',
-    materials: { kayu: 10, iron: 15, diamond: 5, emerald: 3 },
+    materials: { kayu: 10, iron: 15, diamond: 1, emerald: 3 },
     result: { katana: 1 },
     durability: { katanadurability: 40 }
   }

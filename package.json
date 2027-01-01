@@ -1,5 +1,5 @@
 {
-  "name": "aquabot-discord",
+  "name": "betabotz-discord",
   "private": true,
   "type": "module",
   "packageManager": "bun@1.4.4",
@@ -33,7 +33,9 @@
   },
   "scripts": {
     "start": "bun index.js",
+    "start:local": "bun index.js --database-self",
     "dev": "bun --watch index.js",
+    "dev:local": "bun --watch index.js --database-self",
     "commands:clear:guild": "bun clear-commands.js",
     "commands:clear:global": "bun clear-global-commands.js"
   }

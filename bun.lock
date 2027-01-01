@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "aquabot-discord",
+      "name": "betabotz-discord",
       "dependencies": {
         "@discord-player/extractor": "^7.1.0",
         "@discordjs/voice": "^0.19.1",

@@ -67,7 +67,7 @@ function runCommand(command, args, cwd, timeoutMs = 60_000) {
 
 async function withScratchDirectory(callback) {
   const directory = fs.mkdtempSync(
-    path.join(os.tmpdir(), "aquabot-sticker-"),
+    path.join(os.tmpdir(), "betabotz-sticker-"),
   );
   try {
     return await callback(directory);

@@ -1,6 +1,7 @@
-const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType } = require('discord.js');
-const fetch = require('node-fetch');
-const config = require("../../config");
+import { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType } from 'discord.js';
+import fetch from 'node-fetch';
+import config from '../../config.js';
+
 
 // Daftar semua kategori yang valid
 const categories = [
@@ -37,7 +38,7 @@ function splitText(text, maxLength) {
     return pages;
 }
 
-module.exports = {
+export default {
   prefix: "cerpen",
   category: "fun",
   aliases: ["cerita", ...categories], // Daftarkan semua kategori sebagai alias

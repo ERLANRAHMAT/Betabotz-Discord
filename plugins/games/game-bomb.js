@@ -1,4 +1,5 @@
-const { EmbedBuilder } = require('discord.js');
+import { EmbedBuilder } from 'discord.js';
+
 
 const timeout = 180000; // 3 menit
 const bombState = new Map(); // Kunci: channelId
@@ -22,7 +23,7 @@ function renderBoard(array) {
 }
 // --- Akhir Fungsi Helper ---
 
-module.exports = {
+export default {
   prefix: "bomb",
   category: "game",
   aliases: ["bom"],

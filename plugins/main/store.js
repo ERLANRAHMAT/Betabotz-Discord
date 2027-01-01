@@ -1,7 +1,8 @@
-const { EmbedBuilder } = require('discord.js');
-const { loadStoreDb, saveStoreDb } = require('../../store_handler.js');
-const config = require('../../config.js');
-const moment = require('moment-timezone');
+import { EmbedBuilder } from 'discord.js';
+import { loadStoreDb, saveStoreDb } from "../../services/store-handler.js";
+import config from '../../config.js';
+import moment from 'moment-timezone';
+
 
 // ==================== TEMPLATE LISTSTORE ====================
 // Template diatur di sini agar mudah diubah.
@@ -29,7 +30,7 @@ Contoh: \`Starter 1\`
 `;
 // =========================================================
 
-module.exports = {
+export default {
   prefix: "store",
   category: "rpg",
   aliases: ["liststore", "addlist", "dellist", "editlist", "transaksi", "bayar", "proses", "done", "beli"],

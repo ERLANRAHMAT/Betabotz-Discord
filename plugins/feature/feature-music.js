@@ -1,12 +1,18 @@
-const { joinVoiceChannel, createAudioPlayer, createAudioResource, AudioPlayerStatus, NoSubscriberBehavior } = require("@discordjs/voice");
-const { EmbedBuilder, ChannelType } = require("discord.js");
-const axios = require("axios");
-const config = require("../../config");
-const fs = require("fs");
-const path = require("path");
-const { spawn } = require('child_process');
-const { findInCache, getCacheKey, tempDir } = require('../../cache_handler'); // Impor cache handler
-const { QueueRepeatMode } = require('discord-player'); 
+import { joinVoiceChannel, createAudioPlayer, createAudioResource, AudioPlayerStatus, NoSubscriberBehavior } from '@discordjs/voice';
+import { EmbedBuilder, ChannelType } from 'discord.js';
+import axios from 'axios';
+import config from '../../config.js';
+import fs from 'fs';
+import path from 'path';
+import { spawn } from 'child_process';
+import {
+  findInCache,
+  getCacheKey,
+  tempDir,
+} from "../../services/cache-handler.js";
+import { QueueRepeatMode } from 'discord-player';
+import tmp from 'tmp';
+
 
 const queueMap = new Map();
 const autoLeaveTimers = new Map();
@@ -146,7 +152,6 @@ function downloadAndCache(audioUrl, cachePath) {
         let tempMp4 = null;
         try {
             if (isYoutubeMp4) {
-                const tmp = require('tmp');
                 tempMp4 = tmp.tmpNameSync({ postfix: '.mp4' });
                 const writer = fs.createWriteStream(tempMp4);
                 const response = await axios.get(audioUrl, {
@@ -394,7 +399,7 @@ async function handleResume(msg) {
     msg.channel.send({ embeds: [new EmbedBuilder().setColor(0x2ecc71).setTitle("▶️ Playback Dilanjutkan")] });
 }
 
-module.exports = {
+export default {
   prefix: "play",
   aliases: ["music", "musik"],
   category: "feature",

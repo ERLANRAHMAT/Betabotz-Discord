@@ -1,10 +1,11 @@
-const { AttachmentBuilder, EmbedBuilder } = require('discord.js');
-const axios = require('axios');
-const FormData = require('form-data');
-const config = require('../../config.js');
-const path = require('path');
+import { AttachmentBuilder, EmbedBuilder } from 'discord.js';
+import axios from 'axios';
+import FormData from 'form-data';
+import config from '../../config.js';
+import path from 'path';
 
-module.exports = {
+
+export default {
   prefix: "csvtojson",
   category: "tools",
   aliases: ["csvjson"],

@@ -1,7 +1,8 @@
-const { EmbedBuilder } = require('discord.js');
-const moment = require('moment-timezone');
+import { EmbedBuilder } from 'discord.js';
+import moment from 'moment-timezone';
 
-module.exports = {
+
+export default {
   prefix: "soulmatch",
   category: "fun",
   aliases: [],

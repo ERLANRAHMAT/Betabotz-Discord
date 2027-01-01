@@ -1,6 +1,7 @@
-const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+import { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 
-module.exports = {
+
+export default {
   prefix: "sc",
   category: "info",
   aliases: ["sourcecode", "script"],
@@ -23,7 +24,7 @@ module.exports = {
             new ButtonBuilder()
                 .setLabel('AQUA BOT (DanaPutra)')
                 .setStyle(ButtonStyle.Link)
-                .setURL('https://github.com/DanaPutra133/AQUABOT_DC-V1'),
+                .setURL('https://github.com/DanaPutra133/AQUABOT_DC-V2'),
             new ButtonBuilder()
                 .setLabel('Betabotz-Discord (ERLANRAHMAT)')
                 .setStyle(ButtonStyle.Link)

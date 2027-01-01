@@ -1,9 +1,10 @@
-const { EmbedBuilder } = require('discord.js');
-const axios = require('axios');
-const FormData = require('form-data');
-const config = require('../../config.js');
+import { EmbedBuilder } from 'discord.js';
+import axios from 'axios';
+import FormData from 'form-data';
+import config from '../../config.js';
 
-module.exports = {
+
+export default {
   prefix: "jwtdecode",
   category: "tools",
   aliases: ["decodedjwt", "jwt"],

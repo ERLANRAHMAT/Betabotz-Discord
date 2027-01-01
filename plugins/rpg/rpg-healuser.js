@@ -1,7 +1,8 @@
-const { EmbedBuilder } = require('discord.js');
-const api = require('../../api_handler.js');
+import { EmbedBuilder } from 'discord.js';
+import api from '../../services/api-handler.js';
 
-module.exports = {
+
+export default {
   prefix: "healuser",
   category: "rpg",
   aliases: ["healuser"],

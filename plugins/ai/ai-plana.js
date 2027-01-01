@@ -1,9 +1,12 @@
-const { EmbedBuilder } = require("discord.js");
-const axios = require("axios");
-const path = require("path");
-const Database = require("better-sqlite3");
+import { EmbedBuilder } from 'discord.js';
+import axios from 'axios';
+import path from 'path';
+import { Database } from "bun:sqlite";
+import config from '../../config.js';
+const __dirname = import.meta.dirname;
+
 const db = new Database(path.join(__dirname, "../../data/plana.sqlite"));
-const config = require("../../config"); // Tambahkan ini di atas
+// Tambahkan ini di atas
 
 const img = [`https://telegra.ph/file/abbff76a98455a64d3a07.jpg`];
 function pickRandom(list) {
@@ -69,7 +72,7 @@ async function aiBeta(message) {
 }
 
 // Handler utama command prefix: a!plana [on/off]
-module.exports = {
+const plugin = {
   prefix: "plana",
   category: "ai",
   execute: async (msg, args, client) => {
@@ -135,7 +138,7 @@ module.exports = {
     if (!["plana"].includes(cmd)) return;
     if (msg.author.bot) return;
     // Panggil ulang execute agar tidak duplikat kode
-    await module.exports.execute(msg, args, client);
+    await plugin.execute(msg, args, client);
   },
   handleAuto: async function (message, client) {
     if (message.author.bot) return;
@@ -229,3 +232,5 @@ function clearSessionTimeout(userId) {
     timeoutMap.delete(userId);
   }
 }
+
+export default plugin;

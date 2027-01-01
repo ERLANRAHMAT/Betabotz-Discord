@@ -1,6 +1,7 @@
-const { EmbedBuilder } = require("discord.js");
-const os = require("os");
-const config = require("../../config");
+import { EmbedBuilder } from 'discord.js';
+import os from 'os';
+import config from '../../config.js';
+
 
 // Helper untuk uptime (format hh:mm:ss)
 function getUptime(ms) {
@@ -10,7 +11,7 @@ function getUptime(ms) {
   return [h, m, s].map((v) => String(v).padStart(2, "0")).join(":");
 }
 
-module.exports = {
+export default {
   async handleMessage(message) {
     if (message.author.bot) return;
     const prefix = config.prefix || "!";

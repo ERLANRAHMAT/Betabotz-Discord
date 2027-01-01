@@ -1,8 +1,10 @@
-const { EmbedBuilder } = require("discord.js"); 
-const fetch = require("node-fetch"); 
-const config = require("../../config"); 
+import { EmbedBuilder } from 'discord.js';
+import fetch from 'node-fetch';
+import config from '../../config.js';
+import { sendApiError, sendApiProcessing } from "../../services/api-error-messages.js";
+
  
-module.exports = { 
+export default {
   prefix: "pinterest", 
   category: "internet", 
   aliases: ["pin"], 

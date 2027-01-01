@@ -1,7 +1,9 @@
-const fs = require('fs');
-const path = require('path');
+import fs from 'fs';
+import path from 'path';
+const __dirname = import.meta.dirname;
 
-const banFilePath = path.join(__dirname, 'banned_users.json');
+
+const banFilePath = path.join(__dirname, '..', 'banned_users.json');
 // Set digunakan untuk pengecekan yang sangat cepat di memori
 const bannedUsers = new Set();
 
@@ -79,7 +81,7 @@ function getBannedList() {
     return JSON.parse(fs.readFileSync(banFilePath, 'utf-8'));
 }
 
-module.exports = {
+export default {
     bannedUsers,
     loadBans,
     addBan,

@@ -1,4 +1,5 @@
-const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
+import { SlashCommandBuilder, EmbedBuilder } from 'discord.js';
+
 
 // Fungsi helper untuk mendapatkan data jodoh (tidak berubah)
 async function jodoh() {
@@ -17,7 +18,7 @@ async function jodoh() {
 }
 
 
-module.exports = {
+export default {
   // [BARU] Properti 'data' untuk mendefinisikan slash command
   data: new SlashCommandBuilder()
     .setName('cekjodoh')

@@ -1,5 +1,6 @@
-const { EmbedBuilder } = require("discord.js");
-const api = require("../../api_handler.js");
+import { EmbedBuilder } from 'discord.js';
+import api from '../../services/api-handler.js';
+
 
 // --- Konfigurasi Hadiah (DISAMAKAN DENGAN BACKEND BARY UPDATE! ) ---
 const dailyReward = 30000;
@@ -20,7 +21,7 @@ function msToTime(duration) {
   return timeString.trim();
 }
 
-module.exports = {
+export default {
   prefix: "daily",
   category: "rpg",
   aliases: ["claim"],

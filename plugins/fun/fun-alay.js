@@ -1,6 +1,7 @@
-const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
+import { SlashCommandBuilder, EmbedBuilder } from 'discord.js';
 
-module.exports = {
+
+export default {
   // [BARU] Properti 'data' untuk mendefinisikan slash command
   data: new SlashCommandBuilder()
     .setName('alay')

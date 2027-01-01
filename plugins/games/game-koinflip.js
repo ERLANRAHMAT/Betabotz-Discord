@@ -1,11 +1,13 @@
-const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType } = require('discord.js');
-const api = require('../../api_handler.js'); // <-- Mengimpor handler API
+import { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType } from 'discord.js';
+import api from '../../services/api-handler.js';
+
+// <-- Mengimpor handler API
 
 const activeGames = new Set();
 const delay = ms => new Promise(res => setTimeout(res, ms));
 const MAX_BET_AMOUNT = 1000000;
 
-module.exports = {
+export default {
   prefix: "coinflip",
   category: "game",
   aliases: ["tepok", "cf"],

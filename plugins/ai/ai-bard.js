@@ -1,18 +1,19 @@
-const { EmbedBuilder, SlashCommandBuilder } = require("discord.js");
-const fetch = require("node-fetch");
-const config = require("../../config.js");
+import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import fetch from 'node-fetch';
+import config from '../../config.js';
 
-module.exports = {
+
+export default {
   data: new SlashCommandBuilder()
     .setName("bard")
     .setDescription("Bertanya kepada Bard AI.")
     .addStringOption(option =>
       option.setName('pertanyaan')
             .setDescription('Tulis pertanyaan yang ingin kamu ajukan')
-            .setRequired(true)), 
-  
+            .setRequired(true)),
+
   category: "ai",
-  
+
   /**
    * @param {import('discord.js').Interaction} interaction
    */
@@ -23,10 +24,10 @@ module.exports = {
     try {
       const q = encodeURIComponent(question);
       const apiUrl = `https://api.betabotz.eu.org/api/search/bard-ai?apikey=${config.apikey_lann}&text=${q}`;
-      
+
       const res = await fetch(apiUrl);
       const json = await res.json();
-      
+
       if (json && json.message) {
         const embed = new EmbedBuilder()
           .setColor("#67DFF4")

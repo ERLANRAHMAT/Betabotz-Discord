@@ -1,6 +1,7 @@
-const { EmbedBuilder } = require('discord.js');
-const fetch = require('node-fetch');
-const config = require("../../config");
+import { EmbedBuilder } from 'discord.js';
+import fetch from 'node-fetch';
+import config from '../../config.js';
+
 
 // Konfigurasi untuk setiap jenis quote.
 // Memetakan nama perintah ke path API dan kunci hasil JSON-nya.
@@ -23,7 +24,7 @@ const quoteTypes = {
     // Tambahkan jenis lain di sini jika perlu
 };
 
-module.exports = {
+export default {
   // Prefix ini sebenarnya tidak akan banyak digunakan karena kita mengandalkan alias.
   // Tapi kita tetap butuh satu file utama.
   prefix: "randomtext", 

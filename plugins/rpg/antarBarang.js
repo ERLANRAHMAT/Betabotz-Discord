@@ -1,98 +1,904 @@
-const { EmbedBuilder } = require('discord.js');
-const api = require('../../api_handler.js');
+import {
+  EmbedBuilder,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  ComponentType,
+  MessageFlags
+} from 'discord.js';
+import api from '../../services/api-handler.js';
+import { MOTOR_GRADES } from './rpg-motor.js';
+
+const activeRequests = new Set(); // Anti-spam / race condition lock per userId
 
 const COOLDOWN_ANTAR_BARANG = 15 * 60 * 1000; // 15 menit
+const COLLECTOR_IDLE_MS = 90 * 1000;
+const COLLECTOR_MAX_MS = 5 * 60 * 1000;
 
-module.exports = {
-  prefix: "antarbarang",
-  category: "rpg",
-  aliases: [],
-  async execute(message, args, client) {
-    const authorId = message.author.id;
-    const authorUsername = message.author.username;
-    const targetUser = message.mentions.users.first();
-    const barang = args.slice(1).join(' ') || 'Barang tidak disebutkan';
-     const userData = await api.getUser(authorId, authorUsername);
-     if (userData.job?.toLowerCase().replace(/ /g, "") !== "kurir") {
-       return message.reply(
-         "Kamu harus bekerja sebagai Kurir untuk menggunakan perintah ini.",
-       );
-     }
-    if (!targetUser) return message.reply('Tag user yang ingin kamu antar barangnya! Contoh: `!antarbarang @user <barang>`');
-    if (targetUser.id === authorId) return message.reply('Kamu tidak bisa mengantar barang ke diri sendiri.');
+const RENTAL_PAY_MULTIPLIER = 0.75; // Potongan sewa 25% jika pakai Motor Dinas
+const RENTAL_EXTRA_STAMINA = 5;
 
-    const motor = userData.motor;
-    if (!motor || !motor.status || typeof motor.motorGrade !== "string") {
-      return message.reply("Kamu harus punya motor aktif untuk antar barang! Beli di `!motor buy <grade>`.");
+const MENTION_REGEX = /^<@!?(\d{17,20})>$/;
+
+// ==================== PUSAT DATA RUTE PENGANTARAN ====================
+const DELIVERY_ROUTES = [
+  {
+    key: 'dekat',
+    name: 'Dalam Komplek',
+    shortLabel: 'Komplek (2 km)',
+    emoji: '🏘️',
+    distanceKm: 2,
+    payMin: 3500,
+    payMax: 6500,
+    tipChance: 0.45,
+    tipMin: 500,
+    tipMax: 2500,
+    expMin: 20,
+    expMax: 40,
+    staminaCost: 8,
+    bensinCost: 6,
+    duraCost: 3,
+    color: 0x52b788
+  },
+  {
+    key: 'sedang',
+    name: 'Pusat Kota',
+    shortLabel: 'Kota (8 km)',
+    emoji: '🏙️',
+    distanceKm: 8,
+    payMin: 7000,
+    payMax: 12000,
+    tipChance: 0.55,
+    tipMin: 1500,
+    tipMax: 5000,
+    expMin: 45,
+    expMax: 75,
+    staminaCost: 15,
+    bensinCost: 10,
+    duraCost: 5,
+    color: 0x00b894
+  },
+  {
+    key: 'jauh',
+    name: 'Luar Kota',
+    shortLabel: 'Luar Kota (25 km)',
+    emoji: '🛣️',
+    distanceKm: 25,
+    payMin: 16000,
+    payMax: 28000,
+    tipChance: 0.65,
+    tipMin: 3000,
+    tipMax: 10000,
+    expMin: 90,
+    expMax: 140,
+    staminaCost: 28,
+    bensinCost: 18,
+    duraCost: 9,
+    color: 0x0984e3
+  },
+  {
+    key: 'ekstrem',
+    name: 'Pelosok / Pegunungan',
+    shortLabel: 'Pelosok (50 km)',
+    emoji: '⛰️',
+    distanceKm: 50,
+    payMin: 32000,
+    payMax: 55000,
+    tipChance: 0.75,
+    tipMin: 6000,
+    tipMax: 18000,
+    expMin: 150,
+    expMax: 240,
+    staminaCost: 45,
+    bensinCost: 30,
+    duraCost: 14,
+    color: 0x6c5ce7
+  }
+];
+
+const KEJADIAN_LIST = [
+  '📦 Barang sempat jatuh, untung packing tebal dan tidak rusak.',
+  '🚦 Terjebak macet di persimpangan, tapi akhirnya tembus juga.',
+  '🛣️ Jalanan lancar, barang sampai dengan selamat tanpa kendala.',
+  '⛈️ Hujan deras di tengah jalan, barang sedikit basah.',
+  '🚧 Ada perbaikan jalan, harus memutar lewat jalan tikus.',
+  '📱 Penerima sempat susah dihubungi, menunggu sebentar di depan pagar.',
+  '🏠 Barang diterima langsung oleh penerima dengan senyum ramah.',
+  '🕒 Barang sampai tepat waktu sebelum estimasi berakhir!'
+];
+// ====================================================================
+
+function toNonNegNum(value) {
+  const n = Number(value ?? 0);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+}
+
+function fmt(value) {
+  return Math.floor(Number(value ?? 0)).toLocaleString('id-ID');
+}
+
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function normalizeJobKey(job) {
+  return String(job || '').toLowerCase().replace(/\s+/g, '');
+}
+
+function formatTime(ms) {
+  const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  const parts = [];
+  if (hours > 0) parts.push(`${hours} jam`);
+  if (minutes > 0) parts.push(`${minutes} menit`);
+  if (seconds > 0 || parts.length === 0) parts.push(`${seconds} detik`);
+  return parts.join(' ');
+}
+
+function getSuggestedMotorGrade() {
+  const entries = Object.entries(MOTOR_GRADES || {});
+  if (!entries.length) return null;
+
+  const sorted = [...entries].sort(([, a], [, b]) => {
+    const priceA = Number(a?.price ?? a?.harga ?? a?.buyPrice ?? Number.MAX_SAFE_INTEGER);
+    const priceB = Number(b?.price ?? b?.harga ?? b?.buyPrice ?? Number.MAX_SAFE_INTEGER);
+    return priceA - priceB;
+  });
+
+  const [key, data] = sorted[0];
+  const price = Number(data?.price ?? data?.harga ?? data?.buyPrice ?? 0);
+  return {
+    key,
+    label: data?.name || key,
+    price: Number.isFinite(price) && price > 0 ? price : null
+  };
+}
+
+function getMotorStatus(userData) {
+  const motor = userData?.motor;
+  const isValid = Boolean(
+    motor &&
+    motor.status &&
+    typeof motor.motorGrade === 'string' &&
+    MOTOR_GRADES?.[motor.motorGrade]
+  );
+
+  if (!isValid) {
+    return {
+      hasOwnMotor: false,
+      gradeKey: null,
+      gradeName: 'Motor Dinas Kurir',
+      bensin: 0,
+      durability: 0
+    };
+  }
+
+  const gradeData = MOTOR_GRADES[motor.motorGrade];
+  return {
+    hasOwnMotor: true,
+    gradeKey: motor.motorGrade,
+    gradeName: gradeData?.name || motor.motorGrade,
+    bensin: typeof motor.Bensin === 'number' && Number.isFinite(motor.Bensin) ? motor.Bensin : 0,
+    durability: typeof motor.Durability === 'number' && Number.isFinite(motor.Durability) ? motor.Durability : 0
+  };
+}
+
+function checkRouteEligibility(route, userData, useRental) {
+  const motorStatus = getMotorStatus(userData);
+  const usingRental = !motorStatus.hasOwnMotor || useRental;
+  const currentStamina = Number(userData.stamina ?? 100);
+  const staminaNeed = usingRental ? route.staminaCost + RENTAL_EXTRA_STAMINA : route.staminaCost;
+
+  const issues = [];
+  if (currentStamina < staminaNeed) {
+    issues.push(`Stamina kurang (${currentStamina}/${staminaNeed})`);
+  }
+  if (!usingRental) {
+    if (motorStatus.bensin < route.bensinCost) {
+      issues.push(`Bensin kurang (${motorStatus.bensin}/${route.bensinCost})`);
     }
-    let MOTOR_GRADES;
+    if (motorStatus.durability < route.duraCost) {
+      issues.push(`Durability kurang (${motorStatus.durability}/${route.duraCost})`);
+    }
+  }
+
+  return {
+    usingRental,
+    motorStatus,
+    currentStamina,
+    staminaNeed,
+    ok: issues.length === 0,
+    issues
+  };
+}
+
+function sanitizeBarang(tokens) {
+  const raw = tokens.join(' ').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!raw) return 'Paket misterius';
+  return raw.slice(0, 80);
+}
+
+async function resolveTargetAndBarang(message, args) {
+  const mentionIds = [];
+  const otherTokens = [];
+
+  for (const token of args) {
+    const match = token.match(MENTION_REGEX);
+    if (match) mentionIds.push(match[1]);
+    else otherTokens.push(token);
+  }
+
+  const uniqueIds = [...new Set(mentionIds)];
+  if (uniqueIds.length > 1) {
+    return { error: 'Hanya bisa mengantar barang ke **1 penerima** dalam satu perintah.' };
+  }
+
+  if (uniqueIds.length === 1) {
+    const targetId = uniqueIds[0];
+    let targetUser = message.mentions.users.get(targetId) || null;
+    if (!targetUser) {
+      targetUser = await message.client.users.fetch(targetId).catch(() => null);
+    }
+    if (!targetUser) {
+      return { error: 'Pengguna yang di-mention tidak ditemukan.' };
+    }
+    return { targetUser, barang: sanitizeBarang(otherTokens), source: 'mention' };
+  }
+
+  if (message.reference?.messageId) {
+    const replied = await message.fetchReference().catch(() => null);
+    if (replied?.author) {
+      return { targetUser: replied.author, barang: sanitizeBarang(otherTokens), source: 'reply' };
+    }
+  }
+
+  return { targetUser: null, barang: sanitizeBarang(otherTokens), source: null };
+}
+
+async function saveUserWithRetry(userId, userData) {
+  let lastError = null;
+  for (let attempt = 1; attempt <= 2; attempt++) {
     try {
-      MOTOR_GRADES = require('./rpg-motor.js').MOTOR_GRADES;
-    } catch (e) {
-      return message.reply("Terjadi error internal pada data motor.");
+      await api.updateUser(userId, userData);
+      return;
+    } catch (err) {
+      lastError = err;
+      if (attempt === 1) {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+      }
     }
-    const gradeData = MOTOR_GRADES && MOTOR_GRADES[motor.motorGrade];
-    if (!gradeData) {
-      return message.reply("Data motor tidak valid. Silakan jual motor lama dan beli ulang.");
-    }
-    if (typeof motor.Bensin !== "number" || motor.Bensin < 10) return message.reply("Bensin motor habis! Isi dulu dengan `!motor bensin <jumlah>`.");
-    if (typeof motor.Durability !== "number" || motor.Durability < 5) return message.reply("Durability motor terlalu rendah! Repair dulu dengan `!motor repair <jumlah>`.");
+  }
+  throw lastError || new Error('Gagal menyimpan data ke database.');
+}
 
-    motor.Bensin -= 10;
-    motor.Durability -= 5;
-    userData.motor = motor;
-    await api.updateUser(authorId, userData);
+async function checkAndClearJail(userId, userData) {
+  if (!userData.jail?.status) return { jailed: false };
+  const until = Number(userData.jail.until || 0);
+  if (Date.now() >= until) {
+    userData.jail = { status: false, reason: null, until: 0 };
+    await saveUserWithRetry(userId, userData);
+    return { jailed: false };
+  }
+  const unix = Math.floor(until / 1000);
+  return {
+    jailed: true,
+    message: `⛓️ Kamu masih berada di penjara! Bebas <t:${unix}:R> atau gunakan \`!keluarpenjara\`.`
+  };
+}
 
-    const lastAntarBarang = userData.lastAntarBarang || 0;
-    if (Date.now() - lastAntarBarang < COOLDOWN_ANTAR_BARANG) {
-      const sisa = COOLDOWN_ANTAR_BARANG - (Date.now() - lastAntarBarang);
-      const menit = Math.floor(sisa / 60000);
-      const detik = Math.floor((sisa % 60000) / 1000);
-      return message.reply(`Kamu baru saja mengantar barang. Tunggu **${menit}m ${detik}s** lagi untuk antar berikutnya.`);
-    }
+function buildNeedKurirEmbed(author, currentJobRaw, invoked) {
+  const currentJobLabel = currentJobRaw && normalizeJobKey(currentJobRaw) !== 'pengangguran'
+    ? currentJobRaw
+    : 'Pengangguran';
+  const suggested = getSuggestedMotorGrade();
+  const motorTip = suggested
+    ? `• Punya motor sendiri? Upah **100%**! Belum punya? Bisa pakai **Motor Dinas** otomatis (potongan sewa 25%). Rekomendasi beli: \`!motor buy ${suggested.key}\`.`
+    : '• Belum punya motor? Tidak masalah — sistem otomatis meminjamkan **Motor Dinas** (potongan sewa 25%).';
 
-    const kejadianList = [
-      "📦 Barang sempat jatuh, untung tidak rusak...",
-      "🚦 Terjebak macet saat mengantar barang...",
-      "🛣️ Jalanan lancar, barang sampai dengan selamat...",
-      "⛈️ Hujan deras, barang sedikit basah...",
-      "🚧 Ada perbaikan jalan, harus memutar arah...",
-      "📱 Penerima susah dihubungi, menunggu lama...",
-      "🏠 Barang diterima langsung oleh penerima.",
-      "🕒 Barang sampai tepat waktu!"
-    ];
-    const kejadian = kejadianList[Math.floor(Math.random() * kejadianList.length)];
+  return new EmbedBuilder()
+    .setColor(0xf39c12)
+    .setAuthor({
+      name: `Butuh Pekerjaan Kurir • ${author.username}`,
+      iconURL: author.displayAvatarURL()
+    })
+    .setTitle('📦 Pekerjaan Kamu Bukan Kurir')
+    .setDescription(
+      `Perintah \`${invoked}\` khusus untuk pekerjaan **Kurir**.\n` +
+      `Pekerjaan kamu saat ini: **${currentJobLabel}**.\n\n` +
+      `**Cara mengambil pekerjaan Kurir:**\n` +
+      `• Ketik \`!job apply kurir\` *(atau klik tombol **Ambil Job Kurir** di bawah)*\n` +
+      `• Lihat daftar pekerjaan lain di \`!job list\`\n` +
+      `${motorTip}`
+    )
+    .setFooter({ text: 'Mengambil job Kurir akan mengganti pekerjaanmu saat ini.' });
+}
 
-    const animasiMsg = await message.reply('📦 Sedang mengantar barang...');
-    await new Promise(r => setTimeout(r, 1500));
-    await animasiMsg.edit('📦 Barang dalam perjalanan...');
-    await new Promise(r => setTimeout(r, 1200));
-    await animasiMsg.edit(kejadian);
-    await new Promise(r => setTimeout(r, 1500));
+function buildHelpEmbed(author, userData, invoked) {
+  const routeLines = DELIVERY_ROUTES.map(r =>
+    `${r.emoji} **${r.name}** (\`${r.distanceKm} km\`) — Upah \`Rp${fmt(r.payMin)}–${fmt(r.payMax)}\` • ✨ \`${r.expMin}–${r.expMax} XP\`\n` +
+    `└ ⚡ Stamina \`-${r.staminaCost}\` • ⛽ Bensin \`-${r.bensinCost}\` • 🔧 Dura \`-${r.duraCost}\``
+  );
 
-    const tipChance = Math.random();
-    let tip = 0;
-    let tipMsg = "Kamu tidak mendapat tip kali ini.";
-    if (tipChance > 0.85) {
-      tip = Math.floor(Math.random() * 9000) + 2000; 
-      tipMsg = `Penerima sangat puas! Kamu mendapat tip besar **Rp${tip.toLocaleString('id-ID')}**!`;
-    } else if (tipChance > 0.5) {
-      tip = Math.floor(Math.random() * 2000) + 500; 
-      tipMsg = `Penerima memberi tip **Rp${tip.toLocaleString('id-ID')}**.`;
-    }
+  const isKurir = normalizeJobKey(userData?.job) === 'kurir';
+  const motorStatus = getMotorStatus(userData);
+  const suggested = getSuggestedMotorGrade();
 
-    if (tip > 0) {
-      userData.money = (userData.money || 0) + tip;
-    }
-    userData.lastAntarBarang = Date.now();
-    await api.updateUser(authorId, userData);
+  const tips = [
+    isKurir
+      ? '✅ Status Job: **Kurir** (Siap mengantar!)'
+      : '⚠️ Status Job: **Bukan Kurir** — ambil di `!job apply kurir`',
+    motorStatus.hasOwnMotor
+      ? `🏍️ Armada: **${motorStatus.gradeName}** (⛽ \`${motorStatus.bensin}\` • 🔧 \`${motorStatus.durability}\`)`
+      : `🛵 Armada: **Motor Dinas otomatis** (potongan sewa 25%, +${RENTAL_EXTRA_STAMINA} stamina)` +
+        (suggested ? ` • Beli di \`!motor buy ${suggested.key}\`` : '')
+  ];
 
-    const embed = new EmbedBuilder()
-      .setColor(0x00B894)
-      .setTitle("📦 Antar Barang Selesai!")
-      .setDescription(
-        `Kamu telah mengantar barang ke **${targetUser.username}**: **${barang}**\n\n${kejadian}\n\n💸 ${tipMsg}`
+  return new EmbedBuilder()
+    .setColor(0x00b894)
+    .setAuthor({
+      name: `Panduan Antar Barang • ${author.username}`,
+      iconURL: author.displayAvatarURL()
+    })
+    .setDescription(
+      `Format: \`${invoked} @user <nama barang>\` *(bisa juga sambil **reply** pesan penerima)*.\n\n` +
+      tips.join('\n')
+    )
+    .addFields({
+      name: '🗺️ Pilihan Tujuan & Ongkos Tenaga',
+      value: routeLines.join('\n'),
+      inline: false
+    })
+    .setFooter({ text: 'Cooldown antar barang: 15 menit • Semakin jauh, makin mahal tapi lebih menguras tenaga.' });
+}
+
+function buildRouteEmbed(author, targetUser, barang, userData, useRental) {
+  const motorStatus = getMotorStatus(userData);
+  const usingRental = !motorStatus.hasOwnMotor || useRental;
+  const currentStamina = Number(userData.stamina ?? 100);
+  const suggested = getSuggestedMotorGrade();
+
+  const headerLines = [
+    `👤 **Penerima:** ${targetUser} (\`${targetUser.username}\`)`,
+    `📦 **Barang:** **${barang}**`,
+    `⚡ **Stamina Kamu:** \`${fmt(currentStamina)}\``
+  ];
+
+  if (motorStatus.hasOwnMotor && !useRental) {
+    headerLines.push(
+      `🏍️ **Armada:** **${motorStatus.gradeName}** (⛽ Bensin: \`${fmt(motorStatus.bensin)}\` • 🔧 Durability: \`${fmt(motorStatus.durability)}\`)`
+    );
+  } else if (motorStatus.hasOwnMotor && useRental) {
+    headerLines.push(
+      `🛵 **Armada:** **Motor Dinas** *(mode hemat — potongan sewa 25%, +${RENTAL_EXTRA_STAMINA} stamina)*`
+    );
+  } else {
+    headerLines.push(
+      `🛵 **Armada:** **Motor Dinas (Otomatis)** *(potongan sewa 25%, +${RENTAL_EXTRA_STAMINA} stamina)*`
+    );
+    if (suggested) {
+      headerLines.push(
+        `💡 *Belum punya motor — beli di \`!motor buy ${suggested.key}\`${suggested.price ? ` (mulai Rp${fmt(suggested.price)})` : ''} untuk upah 100%.*`
       );
-    await animasiMsg.edit({ content: null, embeds: [embed] });
+    }
+  }
+
+  const routeLines = DELIVERY_ROUTES.map(route => {
+    const elig = checkRouteEligibility(route, userData, useRental);
+    const minPay = usingRental ? Math.round(route.payMin * RENTAL_PAY_MULTIPLIER) : route.payMin;
+    const maxPay = usingRental ? Math.round(route.payMax * RENTAL_PAY_MULTIPLIER) : route.payMax;
+    const costText = usingRental
+      ? `⚡ \`-${elig.staminaNeed}\` *(no bensin/dura)*`
+      : `⚡ \`-${elig.staminaNeed}\` • ⛽ \`-${route.bensinCost}\` • 🔧 \`-${route.duraCost}\``;
+    const status = elig.ok ? '✅ Siap' : `⚠️ *${elig.issues.join(', ')}*`;
+
+    return (
+      `${route.emoji} **${route.name}** (\`${route.distanceKm} km\`) — ${status}\n` +
+      `└ Upah \`Rp${fmt(minPay)}–${fmt(maxPay)}\` • Tip \`s/d Rp${fmt(route.tipMax)}\` • ✨ \`${route.expMin}–${route.expMax} XP\`\n` +
+      `└ Biaya: ${costText}`
+    );
+  });
+
+  return new EmbedBuilder()
+    .setColor(0x00b894)
+    .setAuthor({
+      name: `Pengiriman Kurir • ${author.username}`,
+      iconURL: author.displayAvatarURL()
+    })
+    .setTitle('🗺️ Pilih Tujuan Pengantaran')
+    .setDescription(headerLines.join('\n'))
+    .addFields({
+      name: '📍 Daftar Rute (Semakin Jauh, Makin Mahal)',
+      value: routeLines.join('\n'),
+      inline: false
+    })
+    .setFooter({ text: 'Pilih salah satu rute di tombol bawah • Gunakan !shop buy potion jika stamina menipis.' });
+}
+
+function buildRouteComponents(userData, useRental, disabled = false) {
+  const motorStatus = getMotorStatus(userData);
+
+  const routeRow = new ActionRowBuilder().addComponents(
+    DELIVERY_ROUTES.map(route => {
+      const elig = checkRouteEligibility(route, userData, useRental);
+      return new ButtonBuilder()
+        .setCustomId(`antar_route_${route.key}`)
+        .setLabel(route.shortLabel)
+        .setEmoji(route.emoji)
+        .setStyle(elig.ok ? ButtonStyle.Primary : ButtonStyle.Secondary)
+        .setDisabled(disabled || !elig.ok);
+    })
+  );
+
+  const controlRow = new ActionRowBuilder();
+  if (motorStatus.hasOwnMotor) {
+    controlRow.addComponents(
+      new ButtonBuilder()
+        .setCustomId('antar_toggle_rental')
+        .setLabel(useRental ? 'Pakai Motor Pribadi (100%)' : 'Pakai Motor Dinas (-25% Upah)')
+        .setEmoji(useRental ? '🏍️' : '🛵')
+        .setStyle(useRental ? ButtonStyle.Success : ButtonStyle.Secondary)
+        .setDisabled(disabled)
+    );
+  }
+  controlRow.addComponents(
+    new ButtonBuilder()
+      .setCustomId('antar_cancel')
+      .setLabel('Batal')
+      .setEmoji('✖️')
+      .setStyle(ButtonStyle.Danger)
+      .setDisabled(disabled)
+  );
+
+  return [routeRow, controlRow];
+}
+
+function buildNeedKurirButtons(disabled = false) {
+  return new ActionRowBuilder().addComponents(
+    new ButtonBuilder()
+      .setCustomId('antar_apply_kurir')
+      .setLabel('Ambil Job Kurir')
+      .setEmoji('📦')
+      .setStyle(ButtonStyle.Success)
+      .setDisabled(disabled),
+    new ButtonBuilder()
+      .setCustomId('antar_cancel')
+      .setLabel('Batal')
+      .setEmoji('✖️')
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(disabled)
+  );
+}
+
+function attachCollector(replyMsg, author, targetUser, barang, invoked, initialState) {
+  const state = {
+    view: initialState.view, // 'need_kurir' | 'routes'
+    userData: initialState.userData,
+    useRental: Boolean(initialState.useRental),
+    busy: false,
+    closed: false
+  };
+
+  const renderCurrent = (disabled = false) => {
+    if (state.view === 'need_kurir') {
+      return {
+        embeds: [buildNeedKurirEmbed(author, state.userData.job, invoked)],
+        components: [buildNeedKurirButtons(disabled)]
+      };
+    }
+    return {
+      embeds: [buildRouteEmbed(author, targetUser, barang, state.userData, state.useRental)],
+      components: buildRouteComponents(state.userData, state.useRental, disabled)
+    };
+  };
+
+  const collector = replyMsg.createMessageComponentCollector({
+    componentType: ComponentType.Button,
+    idle: COLLECTOR_IDLE_MS,
+    time: COLLECTOR_MAX_MS
+  });
+
+  collector.on('collect', async (interaction) => {
+    if (interaction.user.id !== author.id) {
+      return interaction.reply({
+        content: 'Menu pengantaran ini milik pemain lain!',
+        flags: MessageFlags.Ephemeral
+      }).catch(() => {});
+    }
+
+    if (state.busy || state.closed) {
+      return interaction.reply({
+        content: '⏳ Masih memproses aksi sebelumnya, tunggu sebentar.',
+        flags: MessageFlags.Ephemeral
+      }).catch(() => {});
+    }
+
+    state.busy = true;
+    try {
+      const cid = interaction.customId;
+
+      if (cid === 'antar_cancel') {
+        state.closed = true;
+        collector.stop('cancelled');
+        await interaction.update({
+          embeds: [
+            new EmbedBuilder()
+              .setColor(0x95a5a6)
+              .setTitle('❌ Pengantaran Dibatalkan')
+              .setDescription('Tidak ada stamina, bensin, atau durability yang terpakai.')
+              .setFooter({ text: author.username })
+          ],
+          components: []
+        });
+        return;
+      }
+
+      if (cid === 'antar_toggle_rental') {
+        state.useRental = !state.useRental;
+        await interaction.update(renderCurrent(false));
+        return;
+      }
+
+      if (cid === 'antar_apply_kurir') {
+        if (activeRequests.has(author.id)) {
+          return interaction.reply({
+            content: '⏳ Aksi lain masih diproses, tunggu sebentar.',
+            flags: MessageFlags.Ephemeral
+          }).catch(() => {});
+        }
+
+        await interaction.deferUpdate();
+        activeRequests.add(author.id);
+        try {
+          const freshUser = await api.getUser(author.id, author.username);
+          if (!freshUser || typeof freshUser !== 'object') {
+            throw new Error('Data pengguna tidak valid.');
+          }
+
+          freshUser.job = 'Kurir';
+          await saveUserWithRetry(author.id, freshUser);
+          state.userData = freshUser;
+
+          if (!targetUser) {
+            state.closed = true;
+            collector.stop('applied');
+            await interaction.editReply({
+              embeds: [
+                new EmbedBuilder()
+                  .setColor(0x2ecc71)
+                  .setTitle('✅ Berhasil Bekerja sebagai Kurir!')
+                  .setDescription(
+                    `Sekarang kamu resmi menjadi **📦 Kurir**.\n\n` +
+                    `• Antar barang: \`${invoked} @user <nama barang>\`\n` +
+                    `• Kerja shift biasa: \`!job work\``
+                  )
+              ],
+              components: []
+            });
+            return;
+          }
+
+          const now = Date.now();
+          const lastAntar = Number(freshUser.lastAntarBarang || 0);
+          if (now - lastAntar < COOLDOWN_ANTAR_BARANG) {
+            const readyUnix = Math.floor((lastAntar + COOLDOWN_ANTAR_BARANG) / 1000);
+            state.closed = true;
+            collector.stop('cooldown');
+            await interaction.editReply({
+              embeds: [
+                new EmbedBuilder()
+                  .setColor(0x2ecc71)
+                  .setTitle('✅ Berhasil Bekerja sebagai Kurir!')
+                  .setDescription(
+                    `Kamu resmi menjadi **📦 Kurir**, tetapi cooldown antar barang masih aktif.\n` +
+                    `Bisa antar lagi dalam **${formatTime(COOLDOWN_ANTAR_BARANG - (now - lastAntar))}** (<t:${readyUnix}:R>).`
+                  )
+              ],
+              components: []
+            });
+            return;
+          }
+
+          state.view = 'routes';
+          state.useRental = !getMotorStatus(freshUser).hasOwnMotor;
+          await interaction.editReply(renderCurrent(false));
+        } finally {
+          activeRequests.delete(author.id);
+        }
+        return;
+      }
+
+      if (cid.startsWith('antar_route_')) {
+        const routeKey = cid.replace('antar_route_', '');
+        const route = DELIVERY_ROUTES.find(r => r.key === routeKey);
+        if (!route) return;
+
+        if (activeRequests.has(author.id)) {
+          return interaction.reply({
+            content: '⏳ Pengantaran sebelumnya masih diproses, tunggu sebentar.',
+            flags: MessageFlags.Ephemeral
+          }).catch(() => {});
+        }
+
+        await interaction.deferUpdate();
+        activeRequests.add(author.id);
+
+        try {
+          const freshUser = await api.getUser(author.id, author.username);
+          if (!freshUser || typeof freshUser !== 'object') {
+            throw new Error('Data pengguna tidak valid.');
+          }
+          state.userData = freshUser;
+
+          const jailCheck = await checkAndClearJail(author.id, freshUser);
+          if (jailCheck.jailed) {
+            state.closed = true;
+            collector.stop('jailed');
+            await interaction.editReply({ content: jailCheck.message, embeds: [], components: [] });
+            return;
+          }
+
+          if (normalizeJobKey(freshUser.job) !== 'kurir') {
+            state.view = 'need_kurir';
+            await interaction.editReply(renderCurrent(false));
+            return;
+          }
+
+          const now = Date.now();
+          const lastAntar = Number(freshUser.lastAntarBarang || 0);
+          if (now - lastAntar < COOLDOWN_ANTAR_BARANG) {
+            const readyUnix = Math.floor((lastAntar + COOLDOWN_ANTAR_BARANG) / 1000);
+            state.closed = true;
+            collector.stop('cooldown');
+            await interaction.editReply({
+              content: `🕒 Kamu baru saja mengantar barang. Bisa antar lagi dalam **${formatTime(COOLDOWN_ANTAR_BARANG - (now - lastAntar))}** (<t:${readyUnix}:R>).`,
+              embeds: [],
+              components: []
+            });
+            return;
+          }
+
+          const elig = checkRouteEligibility(route, freshUser, state.useRental);
+          if (!elig.ok) {
+            await interaction.editReply(renderCurrent(false));
+            await interaction.followUp({
+              content: `⚠️ Rute **${route.name}** belum bisa dijalankan: ${elig.issues.join(', ')}.`,
+              flags: MessageFlags.Ephemeral
+            }).catch(() => {});
+            return;
+          }
+
+          const kejadian = KEJADIAN_LIST[Math.floor(Math.random() * KEJADIAN_LIST.length)];
+          const rawBasePay = randInt(route.payMin, route.payMax);
+          const basePay = elig.usingRental ? Math.round(rawBasePay * RENTAL_PAY_MULTIPLIER) : rawBasePay;
+          const rentalFee = rawBasePay - basePay;
+
+          let tip = 0;
+          let tipMsg = 'Tidak mendapat tip kali ini.';
+          if (Math.random() < route.tipChance) {
+            tip = randInt(route.tipMin, route.tipMax);
+            tipMsg = tip >= Math.round(route.tipMax * 0.7)
+              ? `Penerima sangat puas! Tip besar **Rp${fmt(tip)}**!`
+              : `Penerima memberi tip **Rp${fmt(tip)}**.`;
+          }
+
+          const expGained = randInt(route.expMin, route.expMax);
+          const totalMoney = basePay + tip;
+
+          if (!freshUser.rpg || typeof freshUser.rpg !== 'object') {
+            freshUser.rpg = { level: 1, exp: 0, health: 100, mana: 50 };
+          }
+
+          const staminaBefore = elig.currentStamina;
+          const staminaAfter = Math.max(0, staminaBefore - elig.staminaNeed);
+          const moneyBefore = toNonNegNum(freshUser.money);
+          const moneyAfter = moneyBefore + totalMoney;
+          const finishTime = Date.now();
+
+          freshUser.money = moneyAfter;
+          freshUser.stamina = staminaAfter;
+          freshUser.rpg.exp = toNonNegNum(freshUser.rpg.exp) + expGained;
+          freshUser.jobexp = toNonNegNum(freshUser.jobexp) + 1;
+          freshUser.lastAntarBarang = finishTime;
+
+          let armadaNote = '';
+          let vehicleStatusLine = `⚡ **Stamina:** \`${fmt(staminaBefore)}\` → **\`${fmt(staminaAfter)}\`** (-\`${elig.staminaNeed}\`)`;
+
+          if (elig.usingRental) {
+            armadaNote = `🛵 **Armada:** Motor Dinas *(sewa Rp${fmt(rentalFee)})*`;
+          } else {
+            const bensinBefore = elig.motorStatus.bensin;
+            const duraBefore = elig.motorStatus.durability;
+            const bensinAfter = Math.max(0, bensinBefore - route.bensinCost);
+            const duraAfter = Math.max(0, duraBefore - route.duraCost);
+
+            freshUser.motor = {
+              ...freshUser.motor,
+              Bensin: bensinAfter,
+              Durability: duraAfter
+            };
+
+            armadaNote = `🏍️ **Armada:** ${elig.motorStatus.gradeName}`;
+            vehicleStatusLine +=
+              `\n⛽ **Bensin:** \`${fmt(bensinBefore)}\` → **\`${fmt(bensinAfter)}\`** (-\`${route.bensinCost}\`)` +
+              `\n🔧 **Durability:** \`${fmt(duraBefore)}\` → **\`${fmt(duraAfter)}\`** (-\`${route.duraCost}\`)`;
+
+            if (bensinAfter < 10) {
+              vehicleStatusLine += '\n⚠️ *Bensin menipis — isi di `!motor bensin <jumlah>`.*';
+            }
+            if (duraAfter < 5) {
+              vehicleStatusLine += '\n⚠️ *Durability motor rendah — perbaiki di `!motor repair <jumlah>`.*';
+            }
+          }
+
+          await saveUserWithRetry(author.id, freshUser);
+
+          const nextReadyUnix = Math.floor((finishTime + COOLDOWN_ANTAR_BARANG) / 1000);
+          const suggested = getSuggestedMotorGrade();
+
+          const rewardLines = [
+            `💵 **Upah Rute:** Rp${fmt(basePay)}${elig.usingRental ? ` *(potongan sewa 25%)*` : ''}`,
+            `🎁 **Tip:** ${tipMsg}`,
+            `✨ **XP:** +\`${fmt(expGained)}\` • **Total Diterima:** **Rp${fmt(totalMoney)}**`
+          ];
+
+          const descParts = [
+            `Mengantar **${barang}** ke ${targetUser} (\`${targetUser.username}\`)`,
+            `${route.emoji} **Tujuan:** ${route.name} (\`${route.distanceKm} km\`)`,
+            armadaNote,
+            '',
+            `> ${kejadian}`
+          ];
+
+          if (elig.usingRental && !elig.motorStatus.hasOwnMotor && suggested) {
+            descParts.push(`\n💡 *Ingin upah 100% tanpa potongan sewa? Beli motor di \`!motor buy ${suggested.key}\`.*`);
+          }
+
+          const resultEmbed = new EmbedBuilder()
+            .setColor(route.color)
+            .setAuthor({
+              name: `Kurir • ${author.username}`,
+              iconURL: author.displayAvatarURL()
+            })
+            .setTitle('📦 Antar Barang Selesai!')
+            .setDescription(descParts.join('\n'))
+            .addFields(
+              { name: '💰 Rincian Pendapatan', value: rewardLines.join('\n'), inline: false },
+              { name: '📊 Kondisi & Saldo', value: `${vehicleStatusLine}\n💰 **Money:** \`Rp${fmt(moneyAfter)}\``, inline: false },
+              { name: '🕒 Cooldown Berikutnya', value: `<t:${nextReadyUnix}:R>`, inline: true }
+            )
+            .setFooter({ text: `Ketik ${invoked} help untuk daftar rute • Cooldown 15 menit` });
+
+          state.closed = true;
+          collector.stop('delivered');
+          await interaction.editReply({ content: null, embeds: [resultEmbed], components: [] });
+        } finally {
+          activeRequests.delete(author.id);
+        }
+      }
+    } catch (err) {
+      console.error('[ANTARBARANG INTERACTION ERROR]', err);
+      const errMsg = `❌ Terjadi kesalahan: ${err.message}`;
+      try {
+        if (interaction.deferred || interaction.replied) {
+          await interaction.followUp({ content: errMsg, flags: MessageFlags.Ephemeral });
+        } else {
+          await interaction.reply({ content: errMsg, flags: MessageFlags.Ephemeral });
+        }
+      } catch {}
+    } finally {
+      state.busy = false;
+    }
+  });
+
+  collector.on('end', async (_, reason) => {
+    if (state.closed || ['delivered', 'cancelled', 'applied', 'cooldown', 'jailed'].includes(reason)) return;
+    state.closed = true;
+    try {
+      await replyMsg.edit(renderCurrent(true));
+    } catch (err) {
+      if (err?.code !== 10008) {
+        console.error('[ANTARBARANG END ERROR]', err.message);
+      }
+    }
+  });
+}
+
+export default {
+  prefix: 'antarbarang',
+  category: 'rpg',
+  aliases: ['kirimbarang'],
+
+  /**
+   * @param {import('discord.js').Message} message
+   * @param {string[]} args
+   * @param {import('discord.js').Client} client
+   */
+  async execute(message, args, client) {
+    const invoked = message.content.trim().split(/\s+/)[0] || '!antarbarang';
+    const author = message.author;
+
+    try {
+      message.channel?.sendTyping?.().catch(() => {});
+
+      if (args.length === 1 && /^(help|list|rute|-h)$/i.test(args[0])) {
+        const userData = await api.getUser(author.id, author.username).catch(() => null);
+        return message.reply({ embeds: [buildHelpEmbed(author, userData, invoked)] });
+      }
+
+      const resolved = await resolveTargetAndBarang(message, args);
+      if (resolved.error) {
+        return message.reply(`⚠️ ${resolved.error}`);
+      }
+
+      const { targetUser, barang } = resolved;
+      const userData = await api.getUser(author.id, author.username);
+      if (!userData || typeof userData !== 'object') {
+        throw new Error('Data pengguna tidak valid.');
+      }
+
+      // 1. Cek penjara
+      const jailCheck = await checkAndClearJail(author.id, userData);
+      if (jailCheck.jailed) {
+        return message.reply(jailCheck.message);
+      }
+
+      // 2. Cek job Kurir terlebih dulu + tawarkan tombol daftar instan
+      if (normalizeJobKey(userData.job) !== 'kurir') {
+        const validTarget = targetUser && targetUser.id !== author.id && !targetUser.bot ? targetUser : null;
+        const replyMsg = await message.reply({
+          embeds: [buildNeedKurirEmbed(author, userData.job, invoked)],
+          components: [buildNeedKurirButtons(false)]
+        });
+        attachCollector(replyMsg, author, validTarget, barang, invoked, {
+          view: 'need_kurir',
+          userData,
+          useRental: false
+        });
+        return;
+      }
+
+      // 3. Jika belum men-tag / reply penerima -> tampilkan panduan rute
+      if (!targetUser) {
+        return message.reply({ embeds: [buildHelpEmbed(author, userData, invoked)] });
+      }
+      if (targetUser.id === author.id) {
+        return message.reply('❌ Kamu tidak bisa mengantar barang ke diri sendiri!');
+      }
+      if (targetUser.bot) {
+        return message.reply('❌ Kamu tidak bisa mengantar barang ke bot!');
+      }
+
+      // 4. Cek cooldown SEBELUM membuka pilihan rute atau memotong bensin/durability
+      const now = Date.now();
+      const lastAntar = Number(userData.lastAntarBarang || 0);
+      if (now - lastAntar < COOLDOWN_ANTAR_BARANG) {
+        const remainingMs = COOLDOWN_ANTAR_BARANG - (now - lastAntar);
+        const readyUnix = Math.floor((lastAntar + COOLDOWN_ANTAR_BARANG) / 1000);
+        return message.reply(
+          `📦 Kamu baru saja mengantar barang. Istirahat sebentar, kembali dalam **${formatTime(remainingMs)}** (<t:${readyUnix}:R>).`
+        );
+      }
+
+      // 5. Tampilkan menu rute interaktif (otomatis pakai Motor Dinas jika belum punya motor)
+      const motorStatus = getMotorStatus(userData);
+      const defaultUseRental = !motorStatus.hasOwnMotor;
+
+      const replyMsg = await message.reply({
+        embeds: [buildRouteEmbed(author, targetUser, barang, userData, defaultUseRental)],
+        components: buildRouteComponents(userData, defaultUseRental, false)
+      });
+
+      attachCollector(replyMsg, author, targetUser, barang, invoked, {
+        view: 'routes',
+        userData,
+        useRental: defaultUseRental
+      });
+    } catch (error) {
+      console.error('[ANTARBARANG CMD ERROR]', error);
+      await message.reply(`❌ Terjadi kesalahan: ${error.message}`).catch(() => {});
+    }
   }
 };

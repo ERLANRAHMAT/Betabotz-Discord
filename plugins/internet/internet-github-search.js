@@ -1,7 +1,8 @@
-const { EmbedBuilder } = require("discord.js");
-const fetch = require("node-fetch");
+import { EmbedBuilder } from 'discord.js';
+import fetch from 'node-fetch';
 
-module.exports = {
+
+export default {
   prefix: "githubsearch",
   aliases: ["ghsearch"],
   category: "tools",

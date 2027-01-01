@@ -1,12 +1,12 @@
-const { 
-  EmbedBuilder, 
-  ActionRowBuilder, 
-  StringSelectMenuBuilder, 
+import {
+  EmbedBuilder,
+  ActionRowBuilder,
+  StringSelectMenuBuilder,
   ComponentType,
-  SlashCommandBuilder 
-} = require("discord.js");
-const moment = require("moment-timezone");
-const config = require("../config");
+  SlashCommandBuilder,
+} from "discord.js";
+import moment from 'moment-timezone';
+import config from '../config.js';
 
 // --- Helper Functions ---
 
@@ -80,7 +80,7 @@ function createInitialEmbed(interaction, client, categories) {
 function createCategoryEmbed(client, category, plugins) {
     const prefix = config.prefix || "!";
     const cmds = plugins.filter(p => p.category === category);
-    
+
     let commandList = cmds.map(cmd => {
         if (cmd.prefix) {
             let aliasText = cmd.aliases && cmd.aliases.length ? ` (alias: ${cmd.aliases.join(", ")})` : "";
@@ -90,7 +90,7 @@ function createCategoryEmbed(client, category, plugins) {
         }
         return "";
     }).filter(Boolean).join("\n");
-    
+
     if (!commandList) commandList = "Tidak ada perintah di kategori ini.";
 
     return new EmbedBuilder()
@@ -102,12 +102,12 @@ function createCategoryEmbed(client, category, plugins) {
 
 
 // --- Main Export ---
-module.exports = {
+export default {
   category: "main", // Tetap ada untuk di-scan oleh handler
   data: new SlashCommandBuilder()
     .setName("menu")
     .setDescription("Menampilkan menu bantuan interaktif bot.")
-    .addStringOption(option => 
+    .addStringOption(option =>
       option.setName('kategori')
             .setDescription('Langsung lihat kategori perintah tertentu')
             .setRequired(false)),
@@ -120,7 +120,7 @@ module.exports = {
     // Ambil semua perintah dan kategori yang unik
     const plugins = getUniqueCommands(client);
     const categories = [...new Set(plugins.map(p => p.category).filter(Boolean))].sort();
-    
+
     const categoryArg = interaction.options.getString('kategori');
 
     // Jika pengguna memasukkan argumen kategori

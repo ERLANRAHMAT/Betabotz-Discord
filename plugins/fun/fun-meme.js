@@ -1,7 +1,8 @@
-const fetch = require('node-fetch');
-const config = require('../../config');
+import fetch from 'node-fetch';
+import config from '../../config.js';
 
-module.exports = {
+
+export default {
   prefix: "meme",
   category: "fun",
   aliases: [],

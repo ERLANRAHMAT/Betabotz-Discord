@@ -1,6 +1,7 @@
-const { EmbedBuilder, AttachmentBuilder, SlashCommandBuilder } = require('discord.js');
-const fetch = require('node-fetch');
-const config = require("../../config");
+import { EmbedBuilder, AttachmentBuilder, SlashCommandBuilder } from 'discord.js';
+import fetch from 'node-fetch';
+import config from '../../config.js';
+
 
 // Daftar semua kategori/negara yang valid
 const categories = [
@@ -19,7 +20,7 @@ const categories = [
     { name: 'Hijaber', value: 'hijaber' }
 ];
 
-module.exports = {
+export default {
   // [BARU] Properti 'data' untuk mendefinisikan slash command
   data: new SlashCommandBuilder()
     .setName('cecan')

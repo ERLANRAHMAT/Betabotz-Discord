@@ -1,5 +1,6 @@
-const { EmbedBuilder } = require('discord.js');
-const api = require('../../api_handler.js');
+import { EmbedBuilder } from 'discord.js';
+import api from '../../services/api-handler.js';
+
 
 // ==================== PUSAT DATA KONSUMSI ====================
 // Untuk mengubah efek atau menambah item, cukup edit di sini!
@@ -31,7 +32,7 @@ const consumables = {
 const MAX_STAT = 100;
 // =========================================================
 
-module.exports = {
+export default {
   prefix: "makan",
   category: "rpg",
   aliases: ["eat"],

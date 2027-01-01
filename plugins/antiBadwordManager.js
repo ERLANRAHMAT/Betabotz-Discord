@@ -1,5 +1,7 @@
-const fs = require('fs');
-const path = require('path');
+import fs from 'fs';
+import path from 'path';
+const __dirname = import.meta.dirname;
+
 
 const configFilePath = path.join(__dirname, 'antikatakasar_config.json');
 // Set digunakan untuk pengecekan di memori yang super cepat
@@ -43,4 +45,4 @@ function disable(guildId) {
     enabledGuilds.delete(guildId);
 }
 
-module.exports = { enabledGuilds, loadConfig, enable, disable };
+export default { enabledGuilds, loadConfig, enable, disable };

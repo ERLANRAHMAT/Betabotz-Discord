@@ -1,4 +1,5 @@
-const { EmbedBuilder } = require('discord.js');
+import { EmbedBuilder } from 'discord.js';
+
 
 // State sekarang juga menyimpan hostId
 // key: channelId, value: { participants: Set, info: string, startedAt: Date, hostId: string }
@@ -29,7 +30,7 @@ function createHelpEmbed() {
     .setFooter({ text: "Bot Giveaway" });
 }
 
-module.exports = {
+export default {
   prefix: "giveaway",
   aliases: ["giveway"], // Alias untuk typo
   category: "tools",

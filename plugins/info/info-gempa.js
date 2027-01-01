@@ -1,6 +1,7 @@
-const { EmbedBuilder } = require("discord.js");
-const fetch = require("node-fetch");
-const config = require("../../config");
+import { EmbedBuilder } from 'discord.js';
+import fetch from 'node-fetch';
+import config from '../../config.js';
+
 
 /**
  * Fungsi untuk mengambil data gempa terbaru dari API.
@@ -30,7 +31,7 @@ async function fetchGempa() {
   }
 }
 
-module.exports = {
+export default {
   prefix: "gempa",
   category: "info",
   aliases: ["infogempa", "gempaterkini"],

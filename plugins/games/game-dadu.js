@@ -1,6 +1,7 @@
-const { EmbedBuilder } = require('discord.js');
+import { EmbedBuilder } from 'discord.js';
 
-module.exports = {
+
+export default {
   prefix: "dadu",
   category: "fun",
   aliases: ["dice", "dadu", "random"],

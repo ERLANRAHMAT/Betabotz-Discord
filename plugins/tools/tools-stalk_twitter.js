@@ -1,8 +1,10 @@
-const { EmbedBuilder } = require('discord.js');
-const fetch = require('node-fetch');
-const config = require("../../config"); // Sesuaikan path jika direktori config berbeda
+import { EmbedBuilder } from 'discord.js';
+import fetch from 'node-fetch';
+import config from '../../config.js';
 
-module.exports = {
+// Sesuaikan path jika direktori config berbeda
+
+export default {
   prefix: "twstalk",
   category: "stalker",
   aliases: ["twitterstalk", "xstalk"], // Menambahkan alias 'xstalk'

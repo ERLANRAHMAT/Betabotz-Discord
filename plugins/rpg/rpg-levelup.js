@@ -1,7 +1,8 @@
-const { EmbedBuilder } = require('discord.js');
-const levelHandler = require('../../level_handler.js');
+import { EmbedBuilder } from 'discord.js';
+import levelHandler from '../../services/level-handler.js';
 
-module.exports = {
+
+export default {
   prefix: "levelup",
   category: "rpg",
   aliases: ["lvlup", "lvl"],

@@ -1,17 +1,17 @@
-const {
+import {
   EmbedBuilder,
   AttachmentBuilder,
   PermissionsBitField,
-} = require("discord.js");
-const axios = require("axios");
-const config = require("../../config.js");
+} from "discord.js";
+import axios from 'axios';
+import config from '../../config.js';
 
 /**
  * =========================
  * CONFIG API
  * =========================
  */
-const API_BASE = "https://api.danafxc.my.id/api/proxy/features/attendance";
+const API_BASE = "https://api.aniqu.site/api/proxy/features/attendance";
 const API_KEY = config.api.apiKey;
 
 /**
@@ -64,7 +64,7 @@ async function handleUserAbsen(message) {
       });
 
       const makerUrl =
-        "https://api.danafxc.my.id/api/proxy/maker/attendance-success";
+        "https://api.aniqu.site/api/proxy/maker/attendance-success";
       const makerBody = new URLSearchParams();
       makerBody.append("avatarUrl", avatarUrl);
       makerBody.append("username", message.author.username);
@@ -205,7 +205,7 @@ async function handleCekAbsen(message, client) {
     let attachment = null;
     try {
       const makerUrl =
-        "https://api.danafxc.my.id/api/proxy/maker/attendance-list";
+        "https://api.aniqu.site/api/proxy/maker/attendance-list";
       const guildIcon = message.guild.iconURL({ extension: "png", size: 1024 });
 
       const makerBody = new URLSearchParams();
@@ -304,7 +304,7 @@ async function handleMyStreak(message) {
       });
 
       const makerUrl =
-        "https://api.danafxc.my.id/api/proxy/maker/attendance-card";
+        "https://api.aniqu.site/api/proxy/maker/attendance-card";
 
       const makerBody = new URLSearchParams();
       makerBody.append("avatarUrl", avatarUrl);
@@ -494,7 +494,7 @@ async function handleAllStreak(message, client, args) {
     let attachment = null;
     try {
       const makerUrl =
-        "https://api.danafxc.my.id/api/proxy/maker/attendance-leaderboard";
+        "https://api.aniqu.site/api/proxy/maker/attendance-leaderboard";
       const guildIcon = message.guild.iconURL({ extension: "png", size: 1024 });
 
       const makerBody = new URLSearchParams();
@@ -561,7 +561,7 @@ async function handleAllStreak(message, client, args) {
  * COMMAND EXPORT
  * =========================
  */
-module.exports = {
+export default {
   prefix: "absen",
   category: "absen",
   aliases: [

@@ -1,5 +1,6 @@
-const { EmbedBuilder } = require('discord.js');
-const api = require('../../api_handler.js');
+import { EmbedBuilder } from 'discord.js';
+import api from '../../services/api-handler.js';
+
 
 // --- Konfigurasi Game ---
 const cooldown = 20000; // 20 detik
@@ -30,7 +31,7 @@ function createSlotEmbed(frame1, frame2, frame3) {
         );
 }
 
-module.exports = {
+export default {
   prefix: "slot",
   category: "rpg",
   aliases: ["ws"],

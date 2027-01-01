@@ -1,5 +1,6 @@
-const axios = require('axios');
-const config = require('./config');
+import axios from 'axios';
+import config from '../config.js';
+
 
 const API_BASE = config.api.baseUrl;
 const API_KEY = config.api.apiKey;
@@ -26,7 +27,7 @@ async function getUser(userId, username) {
         return response.data.data; 
     } catch (error) {
         console.error(`[API Handler] Gagal GET user ${userId}:`, error.response?.data || error.message);
-        throw new Error("Gagal terhubung ke server database.");
+        throw new Error("Gagal terhubung ke server database.", { cause: error });
     }
 }
 
@@ -36,14 +37,23 @@ async function getAllUsers() {
         if (response.data && response.data.status) {
             return response.data.data.users; 
         }
-        throw new Error("API tidak mengembalikan data pengguna yang valid.");
+        throw new Error("API tidak mengirimkan data pengguna yang valid.");
     } catch (error) {
         console.error(`[API Handler] Gagal GET all users:`, error.response?.data || error.message);
-        throw new Error("Gagal mengambil daftar pengguna dari server database.");
+        throw new Error("Gagal mengambil daftar pengguna dari server database.", {
+            cause: error,
+        });
     }
 }
 
-// Reminder cuaca
+async function getAfkUsers() {
+    const users = await getAllUsers();
+    return Object.fromEntries(
+        Object.entries(users || {}).filter(([, user]) => Number(user?.afk) > -1),
+    );
+}
+
+// Reminder cuaca ==================
 
 async function getWeatherReminders() {
     try {
@@ -73,7 +83,7 @@ async function deleteWeatherReminder(channelId) {
 }
 
 
-//gempa
+//gempa =================
 
 async function getQuakeReminders() {
     try {
@@ -107,13 +117,12 @@ async function getPrayerReminders() {
 }
 
 async function setPrayerReminder(channelId, city) {
-    // Menggunakan POST untuk menambah, PUT untuk update
     const reminders = await getPrayerReminders();
     const existing = reminders.find(r => r.Ch === channelId);
-    if (existing) { // Jika sudah ada, update
+    if (existing) { 
         const response = await api.put(`/features/reminders/sholat/${channelId}?kota=${encodeURIComponent(city)}`);
         return response.data;
-    } else { // Jika belum ada, buat baru
+    } else { 
         const response = await api.post(`/features/reminders/sholat?Ch=${channelId}&kota=${encodeURIComponent(city)}`);
         return response.data;
     }
@@ -132,13 +141,12 @@ async function deletePrayerReminder(channelId) {
  */
 async function updateUser(userId, userData) {
     try {
-        // apikey juga otomatis ditambahkan di sini
         const response = await api.post(`/features/rpg/user/${userId}`, userData);
         return response.data;
     } catch (error) {
         console.error(`[API Handler] Gagal POST user ${userId}:`, error.response?.data || error.message);
-        throw new Error("Gagal menyimpan data ke server database.");
+        throw new Error("Gagal menyimpan data ke server database.", { cause: error });
     }
 }
 
-module.exports = { getUser, updateUser, getAllUsers, getWeatherReminders, addWeatherReminder, updateWeatherReminder, deleteWeatherReminder, getQuakeReminders, addQuakeReminder, deleteQuakeReminder, getPrayerReminders, setPrayerReminder, deletePrayerReminder };
+export default { getUser, updateUser, getAllUsers, getAfkUsers, getWeatherReminders, addWeatherReminder, updateWeatherReminder, deleteWeatherReminder, getQuakeReminders, addQuakeReminder, deleteQuakeReminder, getPrayerReminders, setPrayerReminder, deletePrayerReminder };

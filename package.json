@@ -1,10 +1,28 @@
 {
+  "name": "betabotz-discord",
+  "version": "2.x.x - BETA",
+  "type": "module",
+  "description": "Discord Bot",
+  "main": "index.js",
+  "packageManager": "bun@1.4.4",
+  "engines": {
+    "bun": ">=1.4.0"
+  },
+  "keywords": [
+    "whatsapp-discord",
+    "discord-bot",
+    "discord",
+    "Games-discord",
+    "discord-js",
+    "zapo",
+    "rpg",
+    "ERLANRAHMAT",
+    "Danaputra_133"
+  ],
   "dependencies": {
     "@discord-player/extractor": "^7.1.0",
-    "@discordjs/opus": "^0.10.0",
     "@discordjs/voice": "^0.19.1",
     "axios": "^1.10.0",
-    "better-sqlite3": "^12.1.1",
     "canvas": "^3.1.2",
     "chokidar": "^4.0.3",
     "discord": "^0.8.2",
@@ -27,6 +45,11 @@
     "yt-search": "^2.13.1"
   },
   "scripts": {
-    "start": "node index.js"
+    "start": "bun index.js",
+    "start:local": "bun index.js --database-self",
+    "dev": "bun --watch index.js",
+    "dev:local": "bun --watch index.js --database-self",
+    "commands:clear:guild": "bun clear-commands.js",
+    "commands:clear:global": "bun clear-global-commands.js"
   }
 }

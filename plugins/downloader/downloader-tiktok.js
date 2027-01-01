@@ -1,12 +1,14 @@
-const { EmbedBuilder, AttachmentBuilder } = require("discord.js");
-const axios = require("axios");
-const config = require("../../config");
-const fs = require("fs");
-const path = require("path");
+import { EmbedBuilder, AttachmentBuilder } from 'discord.js';
+import axios from 'axios';
+import config from '../../config.js';
+import fs from 'fs';
+import path from 'path';
+const __dirname = import.meta.dirname;
+
 
 const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25MB dalam byte
 
-module.exports = {
+export default {
   prefix: "tiktok",
   category: "downloader",
   aliases: [

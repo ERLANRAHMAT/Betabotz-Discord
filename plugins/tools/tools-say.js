@@ -1,6 +1,7 @@
-const { EmbedBuilder, PermissionsBitField } = require('discord.js');
+import { EmbedBuilder, PermissionsBitField } from 'discord.js';
 
-module.exports = {
+
+export default {
   prefix: "say",
   category: "tools",
   aliases: ["echo", "ucap"], // Menambahkan alias yang umum
@@ -32,6 +33,10 @@ module.exports = {
 
     if (message.deletable) {
         await message.delete().catch(err => {
+            if (err?.code === 10008) {
+              console.log("[say] Pesan sudah dihapus sebelum bot sempat menghapusnya.");
+              return;
+            }
             console.error("Gagal menghapus pesan:", err);
         });
     }

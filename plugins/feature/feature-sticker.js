@@ -1,13 +1,15 @@
-const { AttachmentBuilder, EmbedBuilder } = require("discord.js");
-const fetch = require("node-fetch");
-const fs = require("fs");
-const path = require("path");
-const { sticker5 } = require("../../lib/sticker");
-const config = require("../../config");
-const axios = require('axios');
+import { AttachmentBuilder, EmbedBuilder } from 'discord.js';
+import fetch from 'node-fetch';
+import fs from 'fs';
+import path from 'path';
+import { sticker5 } from "../../lib/sticker.js";
+import config from '../../config.js';
+import axios from 'axios';
+const __dirname = import.meta.dirname;
 
-const packname = config.botName 
-const author = config.ownerID 
+
+const packname = config.botName
+const author = config.ownerID
 const errorStickerPath = path.join(__dirname, "../../media/sticker/emror.webp");
 
 async function sendSticker(message, processingMsg, fileBuffer, isVideo = false) {
@@ -34,11 +36,11 @@ async function sendSticker(message, processingMsg, fileBuffer, isVideo = false) 
     }
 }
 
-module.exports = {
+export default {
   prefix: "sticker",
   category: "maker",
   aliases: ["attp", "ttp", "brat", "bratvideo", "qc", "quotely"], // qc ditambahkan
-  
+
   async execute(message, args, client) {
     const command = message.content.slice(config.prefix.length).trim().split(/ +/)[0].toLowerCase();
 
@@ -64,7 +66,7 @@ module.exports = {
         try {
             const avatar = targetUser.displayAvatarURL({ extension: 'png', size: 256 });
             const apiUrl = `${config.api.baseUrl}/maker/qc?apikey=${config.api.apiKey}&text=${encodeURIComponent(text)}&username=${encodeURIComponent(targetUser.username)}&avatar=${encodeURIComponent(avatar)}`;
-            
+
             const response = await axios.post(apiUrl, null, { responseType: 'arraybuffer' });
             await sendSticker(message, processingMsg, response.data, false);
         } catch (e) {

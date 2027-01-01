@@ -1,4 +1,5 @@
-const api = require('./api_handler.js');
+import api from './api-handler.js';
+
 
 // [BARU] Sistem cache khusus untuk level handler
 const levelCache = new Map();
@@ -19,7 +20,7 @@ async function getCachedUser(userId, username) {
 }
 // ---
 
-const expForNextLevel = level => 5 * (level ** 2) + 50 * level + 100;
+export const expForNextLevel = (level) => 5 * level ** 2 + 50 * level + 100;
 
 const RPG_ROLES = [
     { level: 0,    name: 'Newbie ㋡' },
@@ -96,7 +97,7 @@ function getRoleForLevel(level) {
     return currentRole;
 }
 
-async function attemptLevelUp(userId, username) {
+export async function attemptLevelUp(userId, username) {
     try {
         // [DIPERBARUI] Menggunakan fungsi cache
         const userData = await getCachedUser(userId, username);
@@ -148,4 +149,4 @@ async function attemptLevelUp(userId, username) {
     }
 }
 
-module.exports = { attemptLevelUp, expForNextLevel };
+export default { attemptLevelUp, expForNextLevel };

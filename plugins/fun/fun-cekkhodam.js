@@ -1,4 +1,6 @@
-module.exports = {
+import { EmbedBuilder } from 'discord.js';
+
+export default {
   prefix: "cekkhodam",
   category: "fun",
   aliases: ["cekhodam", "cekodam"],
@@ -8,7 +10,6 @@ module.exports = {
    * @param {import('discord.js').Client} client
    */
   async execute(message, args, client) {
-    const { EmbedBuilder } = require("discord.js");
     const nama = args.join(" ");
     if (!nama) {
       return message.reply("Masukkan namamu!\nContoh: `!cekkhodam John Doe`");

@@ -1,8 +1,9 @@
-const { EmbedBuilder } = require('discord.js');
-const fetch = require('node-fetch');
-const similarity = require('similarity');
-const config = require("../../config");
-const api = require('../../api_handler.js');
+import { EmbedBuilder } from 'discord.js';
+import fetch from 'node-fetch';
+import similarity from 'similarity';
+import config from '../../config.js';
+import api from '../../services/api-handler.js';
+
 
 const gameSessions = new Map();
 const gameTimeout = 120000;
@@ -22,7 +23,7 @@ async function fetchQuestion() {
     }
 }
 
-module.exports = {
+export default {
   prefix: "tebakepep",
   category: "game",
   aliases: ["epep", "tebakff"],

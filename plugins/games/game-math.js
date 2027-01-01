@@ -1,13 +1,14 @@
-const { EmbedBuilder } = require('discord.js');
-const fetch = require('node-fetch');
-const config = require("../../config");
-const api = require('../../api_handler.js');
+import { EmbedBuilder } from 'discord.js';
+import fetch from 'node-fetch';
+import config from '../../config.js';
+import api from '../../services/api-handler.js';
+
 
 const API_KEY = config.api.apiKey;
 
 const gameSessions = new Map();
 const initialAttempts = 3;
-const apiUrl = `https://api.danafxc.my.id/api/proxy/games?q=math&apikey=${API_KEY}`;
+const apiUrl = `https://api.aniqu.site/api/proxy/games?q=math&apikey=${API_KEY}`;
 
 const rewardAmounts = {
     noob: 1000, easy: 5000, medium: 25000, hard: 75000, master: 150000,
@@ -39,7 +40,7 @@ function normalizeAnswer(str) {
     return str.replace(/\s+/g, '').toLowerCase();
 }
 
-module.exports = {
+export default {
   prefix: "math",
   category: "game",
   aliases: ["mtk"],

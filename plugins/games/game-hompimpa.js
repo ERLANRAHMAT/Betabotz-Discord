@@ -1,10 +1,11 @@
-const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType } = require('discord.js');
+import { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType } from 'discord.js';
+
 
 // Map untuk menyimpan sesi lobi permainan, kunci: channelId
 const gameLobbies = new Map();
 
 // --- Handler Perintah ---
-module.exports = {
+export default {
   prefix: "hompimpa",
   category: "game",
   aliases: ["hom", "pingsut"],

@@ -1,15 +1,16 @@
-const { AttachmentBuilder } = require('discord.js');
-const axios = require('axios');
-const FormData = require('form-data');
-const config = require('../../config.js');
-const path = require('path');
+import { AttachmentBuilder } from 'discord.js';
+import axios from 'axios';
+import FormData from 'form-data';
+import config from '../../config.js';
+import path from 'path';
+
 
 const WORD_MIME_TYPES = [
     'application/msword', 
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document' 
 ];
 
-module.exports = {
+export default {
   prefix: "topdf",
   category: "tools",
   aliases: ["convertpdf"],

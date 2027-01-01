@@ -1,14 +1,15 @@
-const { EmbedBuilder } = require('discord.js');
-const { exec } = require('child_process');
-const util = require('util');
+import { EmbedBuilder } from 'discord.js';
+import { exec } from 'child_process';
+import util from 'util';
+
 
 const execPromise = util.promisify(exec);
 
-module.exports = {
+export default {
   prefix: "speedtest",
   category: "info",
   aliases: ["ookla", "st"],
-  
+
   /**
    * @param {import('discord.js').Message} message
    */
@@ -16,7 +17,7 @@ module.exports = {
     const initialEmbed = new EmbedBuilder()
       .setColor(0x3498DB)
       .setDescription("🚀 Memulai tes kecepatan internet server... Ini mungkin memerlukan waktu sekitar satu menit.");
-    
+
     const processingMessage = await message.reply({ embeds: [initialEmbed] });
 
     try {
@@ -31,7 +32,7 @@ module.exports = {
       // ==================== PERBAIKAN FINAL DI SINI ====================
       // Menggunakan Regex untuk mengekstrak URL secara paksa dan andal.
       let imageUrl = null;
-      
+
       // Regex ini akan mencari baris yang dimulai dengan "Share results:", mengabaikan spasi,
       // dan menangkap URL (http atau https) yang mengikutinya.
       const regex = /^Share results:\s*(https?:\/\/\S+)/im;
@@ -49,18 +50,18 @@ module.exports = {
         .setDescription("Berikut adalah hasil tes kecepatan dari server tempat bot ini berjalan.\n```\n" + stdout.trim() + "\n```")
         .setFooter({ text: `Tes dilakukan oleh ${message.author.username}`, iconURL: message.author.displayAvatarURL() })
         .setTimestamp();
-      
+
       if (imageUrl) {
         resultEmbed.setImage(imageUrl);
         // Anda juga bisa menambahkan link di bawah teks jika mau
         // resultEmbed.setDescription("...\n```" + `\n[Lihat Hasil Gambar](${imageUrl})`);
       }
-      
+
       await processingMessage.edit({ content: "Tes Selesai!", embeds: [resultEmbed] });
 
     } catch (error) {
       console.error("[SPEEDTEST EXEC ERROR]", error);
-      
+
       const errorEmbed = new EmbedBuilder()
         .setColor(0xE74C3C)
         .setTitle("❌ Terjadi Kesalahan")
@@ -68,7 +69,7 @@ module.exports = {
             "Gagal menjalankan perintah speedtest.\n" +
             "Pastikan `speedtest-cli` sudah terinstal di server bot (`sudo apt install speedtest-cli`)."
         );
-      
+
       await processingMessage.edit({ content: "Gagal!", embeds: [errorEmbed] });
     }
   },

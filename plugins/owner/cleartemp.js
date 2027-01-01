@@ -1,9 +1,11 @@
-const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType } = require('discord.js');
-const fs = require('fs');
-const path = require('path');
-const config = require('../../config');
+import { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType } from 'discord.js';
+import fs from 'fs';
+import path from 'path';
+import config from '../../config.js';
+const __dirname = import.meta.dirname;
 
-module.exports = {
+
+export default {
   prefix: "cleartemp",
   category: "owner",
   aliases: ["clearcache", "cleartmp"],

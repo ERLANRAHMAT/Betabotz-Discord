@@ -1,10 +1,11 @@
+import { EmbedBuilder } from 'discord.js';
+import util from 'util';
+import config from '../../config.js';
+
 // plugins/owner/eval.js (Versi Baru)
 
-const { EmbedBuilder } = require('discord.js');
-const util = require('util');
-const config = require('../../config');
 
-module.exports = {
+export default {
   // ==================== PERUBAHAN DI SINI ====================
   // Menambahkan properti seperti perintah biasa
   prefix: "eval",

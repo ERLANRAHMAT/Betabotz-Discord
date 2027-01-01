@@ -1,10 +1,12 @@
-const { EmbedBuilder } = require("discord.js");
-const fetch = require("node-fetch");
-const uploader = require("../../lib/uploadImage");
-const uploadFile = require("../../lib/uploadFile");
-const config = require("../../config");
+import { EmbedBuilder } from 'discord.js';
+import fetch from 'node-fetch';
+import uploader from '../../lib/uploadImage.js';
+import uploadFile from '../../lib/uploadFile.js';
+import config from '../../config.js';
+import { sendApiError, sendApiProcessing } from "../../services/api-error-messages.js";
 
-module.exports = {
+
+export default {
   prefix: "bardimg",
   category: "ai",
   aliases: ["bardimage", "bardvideo", "bardaudio"],

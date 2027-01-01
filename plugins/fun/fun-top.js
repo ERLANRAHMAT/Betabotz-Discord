@@ -1,10 +1,11 @@
-const { EmbedBuilder } = require('discord.js');
+import { EmbedBuilder } from 'discord.js';
+
 
 function pickRandom(list) {
   return list[Math.floor(Math.random() * list.length)];
 }
 
-module.exports = {
+export default {
   prefix: "top",
   category: "fun",
   aliases: [],

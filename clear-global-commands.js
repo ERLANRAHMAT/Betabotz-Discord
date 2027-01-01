@@ -1,13 +1,14 @@
-const { REST } = require('@discordjs/rest');
-const { Routes } = require('discord.js');
-const config = require('./config.js');
+import { REST } from '@discordjs/rest';
+import { Routes } from 'discord.js';
+import config from './config.js';
 
-// Pastikan token dan clientId sudah benar di config.js Anda
+
+// Pastikan DISCORD_BOT_TOKEN dan DISCORD_CLIENT_ID sudah diisi di .env.
 const token = config.token;
 const clientId = config.clientId; 
 
 if (!token || !clientId) {
-    console.error("Harap isi `token` dan `clientId` di file config.js Anda!");
+    console.error("Harap isi DISCORD_BOT_TOKEN dan DISCORD_CLIENT_ID di file .env.");
     process.exit(1);
 }
 
